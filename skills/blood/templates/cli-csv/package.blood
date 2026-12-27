@@ -1,0 +1,7 @@
+Package {
+    name: "csv_totals"
+    version: "0.1.0"
+    entry: "csv_totals.main"
+    toolchain: "0.0.24"
+    caps: [.Env, .Fs, .Stdio]
+}

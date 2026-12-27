@@ -1,0 +1,1962 @@
+/* Work: Live, the Brain and a project's thread, in Pi Roam's own colours, light and dark. Blue is what works or is in
+ * focus, amber only what waits for Owner; everything else is a grey. Sizes follow the stage's own width, not the window's:
+ * `data-size` is phone (under 600px), mid or wide. */
+
+.outer {
+	display: flow-root;
+	inline-size: 100%;
+}
+
+.stage {
+	--ink: var(--semantic-color-text-primary);
+	--dim: var(--semantic-color-text-secondary);
+	--blue: var(--semantic-color-text-information);
+	--amber: var(--semantic-color-text-on-secondary-fill-warning);
+	--ground: var(--semantic-color-background-canvas);
+	--fill: color-mix(in srgb, var(--ink) 5%, transparent);
+	--fill-more: color-mix(in srgb, var(--ink) 9%, transparent);
+	--card: color-mix(in srgb, var(--ink) 6%, var(--ground));
+	--hair: color-mix(in srgb, var(--ink) 11%, transparent);
+	--blue-fill: color-mix(in srgb, var(--blue) 14%, transparent);
+	--amber-fill: color-mix(in srgb, var(--amber) 11%, transparent);
+	--touch: 34px;
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	overflow: hidden;
+	background: var(--ground);
+	color: var(--ink);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 14px;
+	line-height: 1.42;
+}
+
+.stage[data-size="phone"] {
+	--touch: 44px;
+
+	font-size: 15px;
+}
+
+.stage :where(h1, h2, h3, p, ul) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.stage :where(b, h1, h2, h3) {
+	font-weight: 500;
+}
+
+.stage :where(button, a, input) {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+}
+
+.stage :where(button, a) {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.stage :where(button, a):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 1px;
+}
+
+.stage :where(svg) {
+	flex: none;
+	inline-size: 17px;
+	block-size: 17px;
+}
+
+.stage :where(em) {
+	font-style: normal;
+}
+
+.stage time {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.dim {
+	color: var(--dim);
+}
+
+/* ----------------------------------- Header ----------------------------------- */
+
+.top {
+	position: relative;
+	z-index: 6;
+	flex: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+}
+
+.stage[data-size="phone"] .top {
+	gap: 6px;
+	padding: 6px 6px 8px;
+}
+
+.space {
+	flex: 1;
+}
+
+.tabs {
+	display: flex;
+	padding: 2px;
+	border-radius: 10px;
+	background: var(--fill);
+}
+
+.tabs button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: calc(var(--touch) - 4px);
+	padding: 0 12px 0 10px;
+	border-radius: 8px;
+	color: var(--dim);
+	font-weight: 500;
+}
+
+.stage[data-size="phone"] .tabs {
+	padding-block: 0;
+}
+
+.stage[data-size="phone"] .tabs button {
+	min-inline-size: var(--touch);
+	min-block-size: var(--touch);
+}
+
+.tabs button:hover {
+	color: var(--ink);
+}
+
+.tabs button[aria-pressed="true"] {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.search {
+	position: relative;
+	flex: 0 1 280px;
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+	min-block-size: var(--touch);
+	border-radius: 9px;
+	background: var(--fill);
+}
+
+.stage[data-size="phone"] .search {
+	order: 1;
+	flex: 1 0 100%;
+}
+
+.search:focus-within {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.search > svg {
+	margin-inline: 10px 7px;
+	color: var(--dim);
+}
+
+.search input {
+	flex: 1;
+	min-inline-size: 0;
+	block-size: var(--touch);
+	padding: 0 8px 0 0;
+	outline: none;
+}
+
+/* Smaller letters make an iPhone zoom in. */
+.stage[data-size="phone"] .search input {
+	font-size: 16px;
+}
+
+.search input::placeholder {
+	color: var(--dim);
+	opacity: 1;
+}
+
+.search > button,
+.icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--touch);
+	block-size: var(--touch);
+	border-radius: 9px;
+	color: var(--dim);
+}
+
+.icon:hover,
+.icon[aria-pressed="true"] {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.found {
+	position: absolute;
+	z-index: 7;
+	inset: calc(100% + 6px) 0 auto;
+	padding: 5px !important;
+	border-radius: 11px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair), 0 14px 34px -12px rgb(0 0 0 / 55%);
+}
+
+.found li.dim {
+	padding: 8px 10px;
+}
+
+.found button {
+	inline-size: 100%;
+	min-block-size: var(--touch);
+	padding: 0 10px;
+	border-radius: 7px;
+}
+
+.found button:hover {
+	background: var(--fill-more);
+}
+
+/* ------------------------------------ Body ------------------------------------ */
+
+.body {
+	position: relative;
+	flex: 1;
+	display: flex;
+	min-block-size: 0;
+}
+
+.main {
+	position: relative;
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.liveView,
+.boardRoom:not([hidden]) {
+	block-size: 100%;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+
+.none {
+	display: grid;
+	gap: 4px;
+	padding: 18vh 24px;
+	color: var(--dim);
+	text-align: center;
+}
+
+.none h2 {
+	color: var(--ink);
+	font-size: 18px;
+}
+
+/* ------------------------------------ Live ------------------------------------ */
+
+.liveIn {
+	display: grid;
+	gap: 26px;
+	max-inline-size: 860px;
+	margin-inline: auto;
+	padding: 10px 16px 72px;
+	box-sizing: border-box;
+}
+
+.stage[data-size="phone"] .liveIn {
+	gap: 22px;
+	padding-inline: 6px;
+}
+
+.section {
+	min-inline-size: 0;
+}
+
+.section > h2 {
+	margin-block-end: 6px;
+	padding-inline: 10px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.stage .quietLine {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 10px;
+	color: var(--dim);
+}
+
+.quietLine svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.liveRow {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.liveRow::before {
+	content: "";
+	flex: none;
+	inline-size: 8px;
+	block-size: 8px;
+	margin-inline: 10px 2px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px var(--dim);
+}
+
+.liveRow[data-state="working"]::before {
+	background: var(--blue);
+	box-shadow: none;
+}
+
+.liveRow[data-state="finished"]::before {
+	background: var(--dim);
+}
+
+.liveRow[data-under] {
+	padding-inline-start: 20px;
+}
+
+.liveMain {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 8px;
+	min-inline-size: 0;
+	min-block-size: 44px;
+	padding: 5px 8px;
+	box-sizing: border-box;
+	border-radius: 9px;
+}
+
+:is(a, button).liveMain:hover,
+.toNode:hover {
+	background: var(--fill);
+}
+
+.liveMain b {
+	display: -webkit-box;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.liveRow:is([data-under], :not([data-state="working"])) .liveMain b {
+	font-weight: 400;
+}
+
+.liveMain > span {
+	grid-area: 2 / 1;
+	overflow: hidden;
+	color: var(--dim);
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.liveMain i {
+	font-style: normal;
+}
+
+.liveMain > svg {
+	grid-area: 1 / 2 / span 2;
+	color: var(--dim);
+}
+
+.toNode {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-inline-size: 190px;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	padding: 0 10px;
+	box-sizing: border-box;
+	border-radius: 99px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.toNode:hover {
+	color: var(--ink);
+}
+
+.toNode span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.stage[data-size="phone"] .toNode {
+	max-inline-size: 112px;
+}
+
+.stage[data-size="phone"] :is(.toNode svg, .liveMain > svg) {
+	display: none;
+}
+
+.going {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-inline: 10px;
+}
+
+.going button {
+	display: grid;
+	align-content: center;
+	max-inline-size: 100%;
+	min-block-size: 48px;
+	padding: 6px 14px;
+	box-sizing: border-box;
+	border-radius: 12px;
+	background: var(--fill);
+	overflow-wrap: anywhere;
+}
+
+.going button:is(:hover, [aria-current]) {
+	background: var(--fill-more);
+}
+
+.stage [data-need] {
+	color: var(--amber);
+}
+
+.badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 10px;
+	color: var(--dim);
+	font-size: 12.5px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.badges :is([data-tone="working"], [data-tone="focus"]) {
+	color: var(--blue);
+}
+
+.badges [data-tone="need"] {
+	color: var(--amber);
+}
+
+.more {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--touch);
+	padding: 0 10px;
+	border-radius: 8px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.more:hover {
+	background: var(--fill);
+	color: var(--ink);
+}
+
+.session {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 10px;
+	min-block-size: var(--touch);
+	padding: 4px 10px;
+	box-sizing: border-box;
+	border-radius: 9px;
+}
+
+.session b {
+	overflow: hidden;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.session span {
+	color: var(--dim);
+	font-size: 12.5px;
+}
+
+.session[data-state="working"] span {
+	color: var(--blue);
+}
+
+.session em {
+	display: flex;
+	color: var(--dim);
+	font-size: 0;
+}
+
+/* ------------------------------------ Mode ------------------------------------ */
+
+.modes {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	max-inline-size: 280px;
+	padding: 2px;
+	border-radius: 10px;
+	background: var(--fill);
+}
+
+.modes button {
+	min-block-size: calc(var(--touch) - 4px);
+	border-radius: 8px;
+	color: var(--dim);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: center;
+}
+
+.stage[data-size="phone"] .modes {
+	max-inline-size: none;
+	padding-block: 0;
+}
+
+.stage[data-size="phone"] .modes button {
+	min-block-size: var(--touch);
+}
+
+.modes button:hover {
+	color: var(--ink);
+}
+
+.modes button[aria-pressed="true"] {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.moveTo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-block-start: 8px;
+}
+
+.moveTo span {
+	flex: none;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.moveTo select {
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: var(--touch);
+	padding: 0 10px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--fill);
+	color: var(--ink);
+	font: inherit;
+	text-overflow: ellipsis;
+}
+
+/* iOS zooms into a smaller one. */
+.stage[data-size="phone"] .moveTo select {
+	font-size: 16px;
+}
+
+.askMia {
+	margin-block-start: 8px;
+}
+
+.askMia > div {
+	display: flex;
+	align-items: center;
+	border-radius: 10px;
+	background: var(--fill);
+}
+
+.askMia > div:focus-within {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.askMia input {
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: var(--touch);
+	padding: 0 12px;
+	box-sizing: border-box;
+	border: 0;
+	outline: none;
+	background: none;
+	color: var(--ink);
+	font: inherit;
+}
+
+/* iOS zooms into a smaller one. */
+.stage[data-size="phone"] .askMia input {
+	font-size: 16px;
+}
+
+.askMia input::placeholder {
+	color: var(--dim);
+	opacity: 1;
+}
+
+.askMia [role="status"] {
+	flex: none;
+	color: var(--blue);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.askMia button {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--touch);
+	block-size: var(--touch);
+	border-radius: 10px;
+	color: var(--blue);
+}
+
+.askMia button:disabled {
+	color: var(--dim);
+	opacity: 0.6;
+}
+
+.askMia button:not(:disabled):hover {
+	background: var(--fill-more);
+}
+
+/* In the top layer, over the whole page; still in the stage, for its colours. */
+.stage .askWindow {
+	inline-size: min(440px, calc(100vw - 32px));
+	max-inline-size: none;
+	margin: auto;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 16px;
+	background: var(--ground);
+	box-shadow: 0 0 0 1px var(--hair), 0 18px 50px rgb(0 0 0 / 30%);
+	color: var(--ink);
+}
+
+/* Above a phone's keyboard. */
+.stage[data-size="phone"] .askWindow {
+	margin-block-start: 16dvh;
+}
+
+.askWindow::backdrop {
+	background: rgb(0 0 0 / 45%);
+}
+
+.askWindow > div {
+	padding: 14px 16px 16px;
+}
+
+.askWindow header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.askWindow h2 {
+	min-inline-size: 0;
+	font-size: 16px;
+	overflow-wrap: anywhere;
+}
+
+.askWindow header button {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--touch);
+	block-size: var(--touch);
+	margin-inline-end: -8px;
+	border-radius: 10px;
+	color: var(--dim);
+}
+
+.askWindow header button:hover {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+/* ----------------------------------- Thread ----------------------------------- */
+
+.thread {
+	position: absolute;
+	z-index: 4;
+	inset: 0;
+	padding: 0 18px 72px;
+	box-sizing: border-box;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	background: var(--ground);
+}
+
+.thread[data-beside] {
+	position: relative;
+	inset: auto;
+	flex: none;
+	border-inline-start: 1px solid var(--hair);
+}
+
+.threadBar {
+	gap: 4px;
+	position: sticky;
+	z-index: 1;
+	inset-block-start: 0;
+	display: flex;
+	justify-content: space-between;
+	margin-inline: -10px;
+	padding-block: 6px 8px;
+	background: var(--ground);
+}
+
+.quiet {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: var(--touch);
+	padding: 0 10px 0 7px;
+	border-radius: 8px;
+	color: var(--dim);
+	font-weight: 500;
+}
+
+.quiet:hover {
+	background: var(--fill);
+	color: var(--ink);
+}
+
+.threadHead {
+	display: grid;
+	gap: 4px;
+	margin-block-end: 16px;
+}
+
+.about {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 8px;
+}
+
+.about .quiet {
+	margin-inline: -7px -10px;
+	font-size: 13px;
+	font-weight: 400;
+}
+
+@media (pointer: coarse) {
+	.about .quiet {
+		min-block-size: 44px;
+	}
+}
+
+.about .quiet svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.threadHead h1 {
+	font-size: 23px;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	outline: none;
+	overflow-wrap: anywhere;
+}
+
+.threadHead h1 svg {
+	margin-inline-start: 8px;
+}
+
+.threadHead .modes {
+	margin-block-start: 8px;
+}
+
+.ask {
+	margin-block-end: 8px;
+	padding: 12px 14px;
+	border-radius: 11px;
+	background: var(--amber-fill);
+	overflow-wrap: anywhere;
+}
+
+.ask small {
+	display: block;
+	margin-block-start: 4px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.answer {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--touch);
+	margin-block-start: 8px;
+	padding: 0 14px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--amber) 20%, transparent);
+	color: var(--amber);
+	font-weight: 500;
+}
+
+.part {
+	padding-block: 12px;
+	overflow-wrap: anywhere;
+}
+
+.group {
+	margin-block-start: 14px !important;
+	padding-block-start: 14px !important;
+	border-block-start: 1px solid var(--hair);
+	font-size: 16px;
+}
+
+.part b > small {
+	display: block;
+}
+
+.part > h3 {
+	margin-block-end: 4px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.part [data-none] {
+	color: var(--dim);
+}
+
+.session:hover {
+	background: var(--fill);
+}
+
+.part :is(.session, .entry, .more) {
+	inline-size: calc(100% + 20px);
+	margin-inline: -10px;
+}
+
+.thoughts {
+	display: grid;
+	gap: 10px;
+}
+
+.thoughts span {
+	display: flex;
+	justify-content: space-between;
+	color: var(--dim);
+	font-size: 12.5px;
+}
+
+.plainRows :is(a, button) {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	inline-size: calc(100% + 20px);
+	min-block-size: var(--touch);
+	margin-inline: -10px;
+	padding: 5px 10px;
+	box-sizing: border-box;
+	border-radius: 9px;
+}
+
+.plainRows :is(a, button):hover,
+button.entry:hover {
+	background: var(--fill);
+}
+
+.plainRows b {
+	flex: 1;
+	min-inline-size: 0;
+	font-weight: 400;
+}
+
+.plainRows :is(span, svg) {
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.plainRows [data-stage="blocked"] {
+	color: var(--amber);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding-block-start: 4px;
+}
+
+.chips button {
+	min-block-size: var(--touch);
+	padding: 0 12px;
+	border-radius: 99px;
+	background: var(--fill);
+}
+
+.chips button:hover {
+	background: var(--fill-more);
+}
+
+.assets summary {
+	display: flex;
+	align-items: center;
+	inline-size: fit-content;
+	min-block-size: var(--touch);
+	margin-inline: -10px;
+	padding: 0 10px;
+	border-radius: 8px;
+	color: var(--dim);
+	font-size: 13px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.assets summary::-webkit-details-marker {
+	display: none;
+}
+
+.assets summary::before {
+	content: "›";
+	flex: none;
+	inline-size: 16px;
+	font-size: 16px;
+}
+
+.assets[open] summary::before {
+	content: "⌄";
+}
+
+.assets summary:hover {
+	background: var(--fill);
+	color: var(--ink);
+}
+
+.assets ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding-block: 4px 8px;
+}
+
+.assets li {
+	max-inline-size: 100%;
+}
+
+.assets li :is(a, button) {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	max-inline-size: 100%;
+	min-block-size: var(--touch);
+	padding: 0 12px;
+	box-sizing: border-box;
+	border-radius: 99px;
+	background: var(--fill);
+}
+
+.assets li :is(a, button):hover {
+	background: var(--fill-more);
+}
+
+.assets b {
+	overflow: hidden;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The path gives way before its name does. */
+.assets button b {
+	flex: none;
+	max-inline-size: 60%;
+}
+
+.assets small {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--dim);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.assets svg {
+	flex: none;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.unseen {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0 12px;
+	padding: 6px 10px;
+	box-sizing: border-box;
+	border-radius: 9px;
+}
+
+.entry b {
+	display: -webkit-box;
+	overflow: hidden;
+	font-weight: 400;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.entry :is(time, span) {
+	color: var(--dim);
+	font-size: 12.5px;
+}
+
+/* ------------------------------------ Brain ------------------------------------ */
+
+.brain {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+
+.stage[data-size="phone"] .brain {
+	padding: 0 6px 72px;
+	box-sizing: border-box;
+}
+
+.ways {
+	flex: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+	padding: 0 16px 6px;
+}
+
+.stage[data-size="phone"] .ways {
+	padding: 0;
+}
+
+.pins,
+.crumbs,
+.path {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	min-inline-size: 0;
+}
+
+.pins button,
+.crumbs button,
+.path button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-inline-size: 0;
+	max-inline-size: 190px;
+	min-block-size: var(--touch);
+	padding: 0 10px;
+	border-radius: 99px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.pinned {
+	display: flex;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	border-radius: 99px;
+	background: var(--fill);
+}
+
+.pins [data-pin] {
+	padding-inline: 8px 4px;
+	color: var(--ink);
+}
+
+.pins [data-pin]:only-child {
+	padding-inline-end: 10px;
+}
+
+.pins [data-ruddir-unpin] {
+	flex: none;
+	justify-content: center;
+	inline-size: var(--touch);
+	padding: 0;
+}
+
+.pins [data-ruddir-unpin]:hover svg {
+	color: var(--ink);
+}
+
+.stage :is(.pins, .crumbs, .path) svg {
+	inline-size: 14px;
+	block-size: 14px;
+	color: var(--dim);
+}
+
+.pins button:hover,
+.crumbs button:hover,
+.path button:hover {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.pinned[aria-current] {
+	background: var(--blue-fill);
+}
+
+:is(.pins, .crumbs) span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.crumbs {
+	flex-wrap: nowrap;
+	margin-inline-start: auto;
+}
+
+.stage[data-size="phone"] :is(.pins, .crumbs) button {
+	min-inline-size: 44px;
+	max-inline-size: 150px;
+}
+
+.path {
+	flex: none;
+	justify-content: center;
+	padding: 2px 12px;
+}
+
+.path button:not(:first-child)::before {
+	content: "›";
+	margin-inline-start: -12px;
+	padding-inline-end: 4px;
+}
+
+.stage[data-size="phone"] .path button {
+	font-size: 14px;
+}
+
+.unplaced {
+	flex: none;
+	max-inline-size: 860px;
+	margin-inline: auto;
+	padding: 8px 16px 14px;
+}
+
+.stage[data-size="phone"] .unplaced {
+	padding: 20px 0 0;
+}
+
+.unplaced h3 {
+	color: var(--dim);
+	font-size: 12.5px;
+	font-weight: 400;
+}
+
+.unplaced svg {
+	inline-size: 13px;
+	block-size: 13px;
+	margin-inline-start: 5px;
+}
+
+.lens {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-inline-size: 44px;
+	min-block-size: var(--touch);
+	padding: 0 10px;
+	border-radius: 99px;
+	background: var(--fill);
+	font-weight: 500;
+}
+
+.stage .lens svg {
+	inline-size: 14px;
+	block-size: 14px;
+	color: var(--dim);
+}
+
+.lens[data-lens="work"] {
+	background: var(--blue-fill);
+	color: var(--blue);
+}
+
+/* A phone's header is one row: words, no icons. */
+.stage[data-size="phone"] .tabs svg {
+	display: none;
+}
+
+/* ------------------------------- Brain: the gates ------------------------------ */
+
+.stage .flow {
+	--xy-background-color: transparent;
+	--xy-edge-stroke: color-mix(in srgb, var(--ink) 24%, var(--ground));
+	--xy-edge-stroke-width: 1.5;
+	--xy-edge-label-color: var(--dim);
+	--xy-edge-label-background-color: var(--card);
+	--xy-attribution-background-color: transparent;
+
+	flex: 1;
+	min-block-size: 320px;
+	color: var(--ink);
+	animation: come 180ms ease both;
+}
+
+.flow :global(.react-flow__attribution) a {
+	color: var(--dim);
+	opacity: 0.7;
+}
+
+.stage .kind {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	min-inline-size: 22px;
+	block-size: 22px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-radius: 99px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+	color: var(--dim);
+}
+
+/* Room for a finger, short of the next line's. */
+.kind::before {
+	content: "";
+	position: absolute;
+	inset: -8px;
+}
+
+.stage .kind svg {
+	inline-size: 13px;
+	block-size: 13px;
+}
+
+.kindSays {
+	position: absolute;
+	inset: auto auto calc(100% + 6px) 50%;
+	inline-size: max-content;
+	max-inline-size: 220px;
+	padding: 5px 10px;
+	box-sizing: border-box;
+	border-radius: 9px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair), 0 4px 14px rgb(0 0 0 / 18%);
+	color: var(--ink);
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	text-align: center;
+	translate: -50% 0;
+	visibility: hidden;
+}
+
+.kindSays small {
+	display: block;
+}
+
+.kind:is([aria-expanded="true"], :focus-visible) {
+	z-index: 10;
+	color: var(--ink);
+}
+
+.kind:is([aria-expanded="true"], :focus-visible) .kindSays {
+	visibility: visible;
+}
+
+@media (hover: hover) {
+	.kind:hover {
+		z-index: 11;
+		color: var(--ink);
+	}
+
+	.kind:hover .kindSays {
+		visibility: visible;
+	}
+}
+
+.jump :global(.react-flow__edge-path) {
+	stroke-dasharray: 5 4;
+}
+
+.toLive :global(.react-flow__edge-path) {
+	stroke: var(--blue);
+	opacity: 0.6;
+}
+
+.toGhost :global(.react-flow__edge-path) {
+	stroke-dasharray: 1 6;
+	stroke-linecap: round;
+	opacity: 0.7;
+}
+
+.stage .handle {
+	inline-size: 1px;
+	min-inline-size: 0;
+	block-size: 1px;
+	min-block-size: 0;
+	border: 0;
+	background: none;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.node {
+	position: relative;
+	inline-size: 180px;
+	border-radius: 12px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+	transition: box-shadow 160ms ease;
+}
+
+.node > button:first-child {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1px;
+	inline-size: 100%;
+	min-block-size: 54px;
+	padding: 8px 12px;
+	box-sizing: border-box;
+	border-radius: inherit;
+	text-align: center;
+}
+
+.stage small {
+	color: var(--dim);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.node b {
+	display: -webkit-box;
+	overflow: hidden;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.node b svg,
+.path svg {
+	margin-inline-start: 5px;
+	vertical-align: -2px;
+}
+
+.node .badges {
+	justify-content: center;
+}
+
+.node:hover {
+	box-shadow: 0 0 0 1.5px var(--dim);
+}
+
+.node[data-place="center"] {
+	inline-size: 240px;
+	background: color-mix(in srgb, var(--blue) 12%, var(--ground));
+	box-shadow: 0 0 0 2px var(--blue);
+}
+
+.node[data-place="center"] > button:first-child {
+	min-block-size: 76px;
+	padding-inline: 36px;
+}
+
+.node[data-place="center"] b {
+	font-size: 18px;
+	letter-spacing: -0.01em;
+}
+
+.pin {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-block-size: var(--touch);
+	padding: 0 12px 0 9px;
+	border-radius: 99px;
+	background: var(--fill);
+	color: var(--dim);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.pin[data-icon] {
+	justify-content: center;
+	min-inline-size: var(--touch);
+	padding: 0;
+}
+
+.tools {
+	flex: none;
+	display: flex;
+	gap: 4px;
+}
+
+.node .pin[data-icon] {
+	min-inline-size: 28px;
+}
+
+.stage .pin svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.pin:hover {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.pin[aria-pressed="true"] {
+	background: var(--blue-fill);
+	color: var(--blue);
+}
+
+.pin:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+
+/* On the corner of the node, clear of the lines at its gates and of its name. */
+.node .tools {
+	position: absolute;
+	inset: -20px 8px auto auto;
+}
+
+.node .pin {
+	min-block-size: 28px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+}
+
+.node .pin:hover {
+	box-shadow: 0 0 0 1.5px var(--dim);
+}
+
+.stage .live {
+	display: grid;
+	gap: 1px;
+	inline-size: 150px;
+	min-block-size: 54px;
+	padding: 8px 8px 8px 14px;
+	box-sizing: border-box;
+	align-content: center;
+	border-radius: 12px;
+	background: var(--blue-fill);
+}
+
+.live:hover {
+	background: color-mix(in srgb, var(--blue) 20%, transparent);
+}
+
+.live b {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.live[aria-expanded="true"] b svg {
+	rotate: 180deg;
+}
+
+.live .dim {
+	font-size: 12.5px;
+}
+
+.controls {
+	position: absolute;
+	z-index: 5;
+	inset: auto auto 12px 14px;
+	display: flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: 10px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+}
+
+.controls button {
+	display: grid;
+	place-items: center;
+	inline-size: 34px;
+	block-size: 32px;
+	border-radius: 8px;
+	color: var(--dim);
+}
+
+.controls button:hover {
+	background: var(--fill-more);
+	color: var(--ink);
+}
+
+.controls span {
+	font-size: 17px;
+	line-height: 1;
+}
+
+/* React Flow lets presses through nodes that can't be dragged or chosen. */
+.flow :is(.node, .node .pin, .kind, .live, .ghost, .moreNodes) {
+	pointer-events: all;
+}
+
+.moreNodes {
+	min-block-size: 44px;
+	padding: 0 18px;
+	border-radius: 99px;
+	color: var(--dim);
+}
+
+.moreNodes:hover {
+	background: var(--fill);
+	color: var(--ink);
+}
+
+/* A connection that could be: quieter than one that is, until it is looked at. */
+.ghost {
+	display: flex;
+	align-items: center;
+	inline-size: 240px;
+	min-block-size: 54px;
+	padding-inline-end: 4px;
+	box-sizing: border-box;
+	border: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+	border-radius: 12px;
+	color: var(--dim);
+	transition: color 160ms ease, border-color 160ms ease;
+}
+
+.ghost:is(:hover, :focus-within) {
+	border-color: var(--dim);
+	color: var(--ink);
+}
+
+.ghost button {
+	flex: none;
+	min-inline-size: 32px;
+	min-block-size: 32px;
+	border-radius: 8px;
+	text-align: center;
+}
+
+.ghost button:first-child {
+	display: grid;
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: 52px;
+	padding: 6px 4px 6px 12px;
+	box-sizing: border-box;
+	align-content: center;
+	text-align: start;
+}
+
+.ghost :is(b, small) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ghost b {
+	font-weight: 400;
+	line-height: 1.25;
+}
+
+.ghost [data-ghost-keep] {
+	padding-inline: 8px;
+	color: var(--ink);
+	font-weight: 500;
+}
+
+.ghost [data-ghost-dismiss] {
+	display: grid;
+	place-items: center;
+}
+
+.ghost svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.ghost button:not(:first-child):hover {
+	background: var(--fill-more);
+}
+
+.ghosts {
+	display: grid;
+	gap: 8px;
+}
+
+.ghosts .ghost {
+	inline-size: 100%;
+}
+
+.ghosts .ghost button {
+	min-inline-size: 44px;
+	min-block-size: 44px;
+}
+
+.ghosts .ghost :is(b, small) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* -------------------------------- Brain: Active -------------------------------- */
+
+.active {
+	inline-size: 100%;
+	max-inline-size: 1040px;
+	margin-inline: auto;
+	padding: 8px 16px 72px;
+	box-sizing: border-box;
+}
+
+.stage[data-size="phone"] .active {
+	padding: 8px 0 0;
+}
+
+.active > .dim {
+	padding: 8px 4px;
+}
+
+.active ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+	gap: 10px;
+}
+
+.active button {
+	display: grid;
+	align-content: start;
+	gap: 3px;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 64px;
+	padding: 11px 14px;
+	box-sizing: border-box;
+	border-radius: 13px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+}
+
+.active button[data-working] {
+	box-shadow: 0 0 0 1.5px var(--blue);
+}
+
+.active button:hover {
+	background: var(--fill-more);
+}
+
+.activeTop {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.activeTop b {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.activeTop svg {
+	inline-size: 13px;
+	block-size: 13px;
+	margin-inline-start: 5px;
+	color: var(--dim);
+	vertical-align: -1px;
+}
+
+.activeTop time {
+	color: var(--dim);
+	font-size: 12.5px;
+}
+
+.activeNext {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--dim);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+/* -------------------------- Brain: one under the other ------------------------- */
+
+.around {
+	display: grid;
+	flex: none;
+	gap: 18px;
+	inline-size: 100%;
+	max-inline-size: 560px;
+	margin-inline: auto;
+	padding-block-start: 4px;
+	box-sizing: border-box;
+	animation: come 220ms ease both;
+}
+
+.stage[data-size="mid"] .around {
+	padding-inline: 16px;
+}
+
+@keyframes come {
+	from {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+}
+
+.stage .around h3 {
+	margin: 0 0 4px;
+	padding-inline: 4px;
+}
+
+.center {
+	display: grid;
+	gap: 6px;
+	padding: 14px;
+	border-radius: 16px;
+	background: color-mix(in srgb, var(--blue) 9%, var(--ground));
+	box-shadow: 0 0 0 1.5px var(--blue);
+}
+
+.centerTop {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+}
+
+.centerTop .tools {
+	margin: -4px -4px 0 8px;
+}
+
+.center h2 {
+	min-inline-size: 0;
+	font-size: 21px;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.center h2 small {
+	display: block;
+	letter-spacing: 0;
+}
+
+.center h2 svg {
+	margin-inline-start: 7px;
+}
+
+.center p {
+	display: -webkit-box;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.center .live {
+	inline-size: 100%;
+	margin-block-start: 4px;
+}
+
+.jumps button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	inline-size: 100%;
+	min-block-size: 44px;
+	padding: 4px;
+	box-sizing: border-box;
+	border-radius: 10px;
+}
+
+.jumps button:hover {
+	background: var(--fill);
+}
+
+.jumps span {
+	flex: none;
+	max-inline-size: 50%;
+	padding: 2px 10px;
+	overflow: hidden;
+	border-radius: 99px;
+	background: var(--fill-more);
+	color: var(--dim);
+	font-size: 12.5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.jumps b {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.near {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+/* One left over has its row to itself. */
+.near li:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+
+.near svg {
+	inline-size: 14px;
+	block-size: 14px;
+	margin-inline-start: 5px;
+	color: var(--dim);
+	vertical-align: -2px;
+}
+
+.near button {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1px;
+	inline-size: 100%;
+	min-block-size: 64px;
+	padding: 8px 10px;
+	box-sizing: border-box;
+	border-radius: 13px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair);
+	text-align: center;
+}
+
+.near b {
+	line-height: 1.22;
+	overflow-wrap: anywhere;
+}
+
+.near .badges {
+	justify-content: center;
+}
+
+.near [data-mode="parked"] b {
+	font-weight: 400;
+}
+
+.alone {
+	color: var(--dim);
+	text-align: center;
+}
+
+/* What the request on top of the deck is about. */
+.stage [data-lit] {
+	box-shadow: 0 0 0 2px var(--amber), 0 0 0 7px var(--amber-fill);
+	transition: box-shadow 260ms ease;
+}
+
+/* ------------------------------------ Said ------------------------------------ */
+
+.said {
+	position: absolute;
+	z-index: 8;
+	inset: auto auto 12px 50%;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	inline-size: max-content;
+	max-inline-size: calc(100% - 24px);
+	min-block-size: 44px;
+	padding: 4px 8px 4px 16px;
+	box-sizing: border-box;
+	border-radius: 12px;
+	background: var(--ink);
+	box-shadow: 0 14px 34px -12px rgb(0 0 0 / 60%);
+	color: var(--ground);
+	opacity: 0;
+	transform: translate(-50%, 16px);
+	transition: opacity 200ms ease, transform 240ms ease, visibility 200ms;
+	visibility: hidden;
+}
+
+.said[data-shown] {
+	opacity: 1;
+	transform: translate(-50%, 0);
+	visibility: visible;
+}
+
+.said button {
+	min-block-size: 36px;
+	padding: 0 10px;
+	border-radius: 8px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Says that something was copied, and never takes a press. */
+.copied {
+	position: absolute;
+	z-index: 9;
+	inset: auto auto 12px 50%;
+	max-inline-size: calc(100% - 24px);
+	padding: 8px 16px;
+	box-sizing: border-box;
+	border-radius: 99px;
+	background: var(--ink);
+	color: var(--ground);
+	font-weight: 500;
+	opacity: 0;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	transform: translate(-50%, 8px);
+	transition: opacity 200ms ease, transform 240ms ease;
+}
+
+.copied[data-shown] {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* Clear of what was said, and of its Undo. */
+.said[data-shown] + .copied {
+	inset-block-end: 68px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stage,
+	.stage * {
+		animation: none !important;
+		transition: none !important;
+	}
+}

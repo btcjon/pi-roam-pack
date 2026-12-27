@@ -1,0 +1,85 @@
+/// Minimal pure-Blood iOS UIKit template (`ios-sim-arm64` / `ios-arm64` staticlib).
+/// Compile via `blood build ios_app --emit staticlib --target ios-arm64 -o libios_app.a`
+/// and link with `xcrun --sdk iphoneos clang -Wl,-e,_app_main -framework UIKit -framework Foundation -lobjc`.
+namespace ios_app
+
+@derive(Copy)
+@repr(transparent)
+pub struct Obj { priv raw: u64 }
+
+@derive(Copy)
+@repr(transparent)
+pub struct Sel { priv raw: u64 }
+
+@repr(C) @derive(Copy)
+pub struct Rect { x: f64, y: f64, w: f64, h: f64 }
+
+priv extern service Kit {
+    fn ui_main(argc: i32, argv: u64, principal: u64, delegate: Obj) -> i32 = "UIApplicationMain";
+    fn cls(name: std.ffi.CStr) -> Obj = "objc_getClass";
+    fn sel(name: std.ffi.CStr) -> Sel = "sel_registerName";
+    fn alloc_class(parent: Obj, name: std.ffi.CStr, extra: u64) -> Obj = "objc_allocateClassPair";
+    fn reg_class(c: Obj) = "objc_registerClassPair";
+    fn add_method(c: Obj, s: Sel, imp: u64, types: std.ffi.CStr) -> u8 = "class_addMethod";
+    fn add_proto(c: Obj, proto: u64) -> u8 = "class_addProtocol";
+    fn get_proto(name: std.ffi.CStr) -> u64 = "objc_getProtocol";
+    fn retain(o: Obj) -> Obj = "objc_retain";
+
+    @c_symbol("ios_app_scene_connect") fn scene_cb() -> std.ffi.CFn<fn(u64, u64, u64, u64, u64) -> ()>;
+
+    @objc("alloc") fn alloc(c: Obj) -> Obj;
+    @objc("new") fn new_obj(c: Obj) -> Obj;
+    @objc("initWithWindowScene:") fn init_window_scene(o: Obj, scene: Obj) -> Obj;
+    @objc("setRootViewController:") fn set_root_vc(win: Obj, vc: Obj);
+    @objc("makeKeyAndVisible") fn make_key_visible(win: Obj);
+    @objc("bounds") fn bounds(v: Obj) -> Rect;
+    @objc("setView:") fn set_vc_view(vc: Obj, v: Obj);
+    @objc("initWithFrame:") fn init_frame(o: Obj, move r: Rect) -> Obj;
+    @objc("addSubview:") fn add_subview(parent: Obj, child: Obj);
+    @objc("setBackgroundColor:") fn set_bg(v: Obj, color: Obj);
+    @objc("colorWithRed:green:blue:alpha:") fn color_rgba(c: Obj, r: f64, g: f64, b: f64, a: f64) -> Obj;
+    @objc("setText:") fn set_text(lbl: Obj, s: Obj);
+    @objc("setTextColor:") fn set_text_color(lbl: Obj, color: Obj);
+    @objc("stringWithUTF8String:") fn ns_str(c: Obj, s: std.ffi.CStr) -> Obj;
+}
+
+@c_fn("ios_app_scene_connect")
+pub fn on_scene_connect(_this: u64, _cmd: u64, scene_raw: u64, _session: u64, _opts: u64) {
+    provide { Kit } {
+        let win = Kit.retain(Kit.init_window_scene(Kit.alloc(Kit.cls(c"UIWindow")), Obj { raw: scene_raw }))
+        let wb = Kit.bounds(win)
+        let w = if wb.w > 100.0 { wb.w } else { 393.0 }
+        let h = if wb.h > 200.0 { wb.h } else { 852.0 }
+
+        let vc = Kit.new_obj(Kit.cls(c"UIViewController"))
+        let root = Kit.init_frame(Kit.alloc(Kit.cls(c"UIView")), Rect { x: 0.0, y: 0.0, w, h })
+        Kit.set_bg(root, Kit.color_rgba(Kit.cls(c"UIColor"), 0.07, 0.08, 0.11, 1.0))
+
+        let lbl = Kit.init_frame(Kit.alloc(Kit.cls(c"UILabel")), Rect { x: 24.0, y: 120.0, w: w - 48.0, h: 40.0 })
+        Kit.set_text(lbl, Kit.ns_str(Kit.cls(c"NSString"), c"Hello from pure Blood UIKit"))
+        Kit.set_text_color(lbl, Kit.color_rgba(Kit.cls(c"UIColor"), 0.96, 0.97, 0.99, 1.0))
+        Kit.add_subview(root, lbl)
+
+        Kit.set_vc_view(vc, root)
+        Kit.set_root_vc(win, vc)
+        Kit.make_key_visible(win)
+    }
+}
+
+@export("app_main")
+pub fn app_main(argc: i32, argv: u64) -> i32 {
+    provide { Kit } {
+        let app_cls = Kit.alloc_class(Kit.cls(c"UIResponder"), c"BloodAppDelegate", 0)
+        Kit.reg_class(app_cls)
+
+        let scene_cls = Kit.alloc_class(Kit.cls(c"UIResponder"), c"BloodSceneDelegate", 0)
+        let _ = Kit.add_method(scene_cls, Kit.sel(c"scene:willConnectToSession:options:"), Kit.scene_cb().raw(), c"v@:@@@")
+        let p1 = Kit.get_proto(c"UISceneDelegate")
+        if p1 != 0 { let _ = Kit.add_proto(scene_cls, p1) }
+        let p2 = Kit.get_proto(c"UIWindowSceneDelegate")
+        if p2 != 0 { let _ = Kit.add_proto(scene_cls, p2) }
+        Kit.reg_class(scene_cls)
+
+        Kit.ui_main(argc, argv, 0, Kit.ns_str(Kit.cls(c"NSString"), c"BloodAppDelegate"))
+    }
+}

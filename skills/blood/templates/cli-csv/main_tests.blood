@@ -1,0 +1,24 @@
+namespace csv_totals
+
+test "summarizes quoted csv rows and sorts descending" {
+    let input = "category,amount\n\"food, dining\",120\ntravel,45\n\"food, dining\",80\nbooks,45\n"
+    let rows = summarize(input, ',', true)?
+    assert rows.len() == 3
+    assert rows[0] == Total { category: "food, dining", amount: 200 }
+    assert rows[1] == Total { category: "books", amount: 45 }
+    assert rows[2] == Total { category: "travel", amount: 45 }
+}
+
+test "rejects unclosed quote and bad number" {
+    assert (try summarize("a,b\n\"oops,10\n", ',', true)) is .Err(.BadRow { line: 2, .. })
+    assert (try summarize("a,b\nfood,abc\n", ',', true)) is .Err(.BadNumber { line: 2, .. })
+}
+
+test "cli reads file via MemFs and writes formatted output" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/data.csv", "cat,val\nops,10\nops,15\ndev,40\n")?
+        let args = cli.parse<Args>(["/data.csv"])?
+        run_cli(args)?
+        assert std.sys.Stdio.Capture.stdout_text()? == "dev\t40\nops\t25\n"
+    }
+}

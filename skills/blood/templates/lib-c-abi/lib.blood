@@ -1,0 +1,55 @@
+/// Pure-Blood library (`caps: []`) exporting a C ABI (`--emit cdylib --emit-header`).
+namespace stats_lib
+
+@repr(C) @derive(Copy, Eq, Show)
+pub struct Summary {
+    pub count: u64,
+    pub sum: i64,
+    pub min: i64,
+    pub max: i64,
+}
+
+/// Pure Blood helper usable from other Blood packages.
+pub fn summarize_slice(xs: [i64]) -> Summary {
+    if xs.is_empty() {
+        return Summary { count: 0, sum: 0, min: 0, max: 0 }
+    }
+    let sum: i64 = 0
+    let lo = xs[0]
+    let hi = xs[0]
+    for x in xs {
+        sum = sum.wrapping_add(x)
+        if x < lo { lo = x }
+        if x > hi { hi = x }
+    }
+    Summary { count: xs.len(), sum, min: lo, max: hi }
+}
+
+/// Exported C ABI: `Summary stats_lib_summarize(const int64_t *ptr, size_t len)`.
+@export("stats_lib_summarize")
+pub fn c_summarize(xs: [i64]) -> Summary {
+    summarize_slice(xs)
+}
+
+/// Exported C ABI writing into caller-provided output buffer; returns required byte count.
+@export("stats_lib_uppercase_ascii")
+pub fn c_uppercase_ascii(src: [u8], mut dst: [u8]) -> u64 {
+    let n = std.num.min(src.len(), dst.len())
+    for i in 0..n {
+        let b = src[i]
+        dst[i] = if b >= 'a' && b <= 'z' { b - 32 } else { b }
+    }
+    src.len()
+}
+
+test "summarize_slice handles empty and signed values" {
+    assert summarize_slice([]) == Summary { count: 0, sum: 0, min: 0, max: 0 }
+    let s = summarize_slice([-10, 5, 25, 0])
+    assert s == Summary { count: 4, sum: 20, min: -10, max: 25 }
+}
+
+test "uppercase_ascii converts in place without allocating" {
+    let out: [u8; 5] = [0; 5]
+    assert c_uppercase_ascii(b"heLlo", mut out) == 5
+    assert out == b"HELLO"
+}

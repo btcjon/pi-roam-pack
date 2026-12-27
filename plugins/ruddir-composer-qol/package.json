@@ -1,0 +1,20 @@
+{
+	"name": "@ruddir/composer-qol",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"description": "Live prompt-cache hit meter (uncached / cached tokens + hit % on desktop and mobile), Ctrl+S / Cmd+Shift+S / tap draft stash & restore, and Cmd/Ctrl+Shift+F in-chat search + per-conversation bookmarks.",
+	"license": "MIT",
+	"keywords": [
+		"pi-roam-plugin",
+		"composer",
+		"cache",
+		"draft"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "^1.12.0"
+	}
+}

@@ -1,0 +1,745 @@
+/* External Bots: the Work board's calm, near-borderless surfaces, built from tints of the text color so dark and light
+ * both work. One column in a split pane, a grid in a wide tab. */
+
+.root {
+	--bots-fill: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--bots-fill-hover: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--bots-fill-active: color-mix(in srgb, var(--semantic-color-text-primary) 11%, transparent);
+	--bots-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 8%, transparent);
+	--bots-muted: var(--semantic-color-text-secondary);
+	--bots-accent: var(--semantic-color-text-information);
+
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	inline-size: 100%;
+	max-inline-size: 72rem;
+	margin-inline: auto;
+	padding: 12px 12px 40px;
+	box-sizing: border-box;
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-block-size: 28px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--bots-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.btn > svg,
+.notice > svg {
+	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.btn[data-tone="soft"] {
+	background: var(--bots-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="accent"] {
+	background: color-mix(in srgb, var(--bots-accent) 15%, transparent);
+	color: var(--bots-accent);
+}
+
+.btn:hover:not(:disabled) {
+	background: var(--bots-fill-active);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="accent"]:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--bots-accent) 23%, transparent);
+	color: var(--bots-accent);
+}
+
+.btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.btn:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.field {
+	flex: 1;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 32px;
+	margin: 0;
+	padding: 6px 10px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 8px;
+	outline: none;
+	background: var(--bots-fill);
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	text-overflow: ellipsis;
+	transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+.field option {
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+}
+
+.field::placeholder {
+	color: var(--bots-muted);
+	opacity: 0.8;
+}
+
+.field:hover:not(:disabled),
+.field:focus {
+	background: var(--bots-fill-hover);
+}
+
+.field:focus {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.field:disabled {
+	opacity: 0.55;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+}
+
+.title {
+	margin: 0;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.webhook {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.label {
+	flex: none;
+	color: var(--bots-muted);
+	font-size: 11.5px;
+	font-weight: 500;
+}
+
+.url {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--bots-muted);
+	font-family: var(--semantic-font-family-code);
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.notice {
+	--bots-tone: var(--semantic-color-text-on-secondary-fill-warning);
+
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--bots-tone) 9%, transparent);
+	color: var(--bots-tone);
+}
+
+.notice[data-tone="negative"] {
+	--bots-tone: var(--semantic-color-text-negative);
+}
+
+.noticeText {
+	flex: 1 1 10rem;
+	min-inline-size: 0;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-inline-size: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--bots-hairline);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 2%, transparent);
+}
+
+.card[data-off] .name,
+.card[data-off] .health {
+	opacity: 0.55;
+}
+
+.cardHead,
+.session,
+.sessionLabel,
+.send {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.sessionLabel {
+	flex: 1;
+}
+
+.name {
+	margin: 0;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.pill {
+	min-inline-size: 0;
+	padding: 1px 6px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: var(--bots-fill);
+	color: var(--bots-muted);
+	font-family: var(--semantic-font-family-code);
+	font-size: 10.5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.toggle {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	color: var(--bots-muted);
+	font-size: 12px;
+}
+
+.toggle > input {
+	margin: 0;
+	accent-color: var(--bots-accent);
+}
+
+.cardHead .toggle {
+	flex: none;
+	align-self: center;
+	margin-inline-start: auto;
+}
+
+.health {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.healthItem {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--bots-muted);
+	font-size: 11.5px;
+	white-space: nowrap;
+}
+
+.healthItem[data-on] {
+	color: var(--semantic-color-text-primary);
+}
+
+.dot {
+	inline-size: 7px;
+	block-size: 7px;
+	box-sizing: border-box;
+	border: 1.5px solid color-mix(in srgb, var(--semantic-color-text-secondary) 65%, transparent);
+	border-radius: 50%;
+}
+
+.healthItem[data-on] .dot {
+	border-color: transparent;
+	background: var(--semantic-color-text-positive);
+}
+
+.srOnly {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+	margin: auto 0 0;
+	color: var(--bots-muted);
+	font-size: 11.5px;
+	overflow-wrap: anywhere;
+}
+
+.meta [data-status] {
+	flex-basis: 100%;
+	color: var(--semantic-color-text-negative);
+}
+
+.meta [data-status="sent"] {
+	color: var(--semantic-color-text-positive);
+}
+
+/* The setup guide: a quiet row on the card, and, open, a column of steps in place of the card's controls. */
+.guideToggle {
+	display: flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	min-block-size: 28px;
+	margin: -4px -8px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--bots-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.guideToggle:hover,
+.guideToggle[aria-expanded="true"] {
+	color: var(--semantic-color-text-primary);
+}
+
+.guideToggle:hover {
+	background: var(--bots-fill);
+}
+
+.guideToggle:focus-visible,
+.rule > summary:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.guideToggle > svg {
+	inline-size: 16px;
+	block-size: 16px;
+	transition: transform 160ms ease;
+}
+
+.guideToggle[aria-expanded="true"] > svg {
+	transform: rotate(180deg);
+}
+
+.progress {
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--bots-fill-hover);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.steps {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	position: relative;
+	display: flex;
+	gap: 10px;
+	padding-block-end: 16px;
+}
+
+.step:last-child {
+	padding-block-end: 0;
+}
+
+/* The line from a step's mark to the next one's. */
+.step:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	inset-block: 24px 4px;
+	inset-inline-start: 9.5px;
+	inline-size: 1px;
+	background: var(--bots-hairline);
+}
+
+.stepMark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: 20px;
+	block-size: 20px;
+	border-radius: 50%;
+	background: var(--bots-fill-hover);
+	color: var(--bots-muted);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.step[aria-current] .stepMark {
+	background: color-mix(in srgb, var(--bots-accent) 18%, transparent);
+	color: var(--bots-accent);
+}
+
+.step[data-done] .stepMark {
+	background: color-mix(in srgb, var(--semantic-color-text-positive) 16%, transparent);
+	color: var(--semantic-color-text-positive);
+}
+
+.stepMark > svg {
+	inline-size: 13px;
+	block-size: 13px;
+}
+
+.stepBody {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-inline-size: 0;
+}
+
+.stepTitle {
+	margin: 0;
+	font: inherit;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.hint,
+.state {
+	margin: 0;
+	color: var(--bots-muted);
+	font-size: 11.5px;
+	overflow-wrap: anywhere;
+}
+
+.state {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.state[data-ok] {
+	color: var(--semantic-color-text-positive);
+}
+
+.quick {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	min-inline-size: 0;
+}
+
+.quick > .btn {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.clip {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.copyRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.copyRow > .btn {
+	margin-inline-start: auto;
+}
+
+.rule > summary {
+	inline-size: fit-content;
+	border-radius: 4px;
+	color: var(--bots-muted);
+	font-size: 11.5px;
+	cursor: pointer;
+}
+
+.rule > pre {
+	max-block-size: 12rem;
+	margin: 6px 0 0;
+	padding: 8px 10px;
+	overflow: auto;
+	border-radius: 8px;
+	background: var(--bots-fill);
+	font-family: var(--semantic-font-family-code);
+	font-size: 11px;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+/* The three proofs in the order traffic gives them. */
+.health[data-chain] > .healthItem:not(:last-child)::after {
+	content: "";
+	inline-size: 14px;
+	block-size: 1px;
+	margin-inline-start: 5px;
+	background: var(--bots-hairline);
+}
+
+.health[data-chain] {
+	column-gap: 5px;
+}
+
+/* A reply or outbound send in a transcript, outside `.root`. */
+.exchange {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	inline-size: 100%;
+}
+
+.bubble {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	max-inline-size: min(85%, 44rem);
+	padding: 8px 12px;
+	box-sizing: border-box;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 8%, transparent);
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+}
+
+.bubble[data-direction="outbound"] {
+	align-self: flex-end;
+}
+
+.bubble[data-mirrored="true"] {
+	background: color-mix(in srgb, var(--semantic-color-text-information) 7%, transparent);
+	border-color: color-mix(in srgb, var(--semantic-color-text-information) 18%, transparent);
+}
+
+.reply {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	align-self: flex-start;
+	gap: 5px;
+	padding: 2px 0 2px 10px;
+	border-inline-start: 2px solid color-mix(in srgb, var(--semantic-color-text-information) 45%, transparent);
+}
+
+.reply[data-direction="outbound"] {
+	border-inline-start-color: color-mix(in srgb, var(--semantic-color-text-secondary) 35%, transparent);
+}
+
+.replyBadge {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--semantic-color-text-information) 12%, transparent);
+	color: var(--semantic-color-text-information);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.replyBadge[data-direction="outbound"] {
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	color: var(--semantic-color-text-secondary);
+}
+
+.replyTitle {
+	font-weight: 500;
+}
+
+.replyText {
+	margin: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+/* Direct-relay composer in a bound External Bot session (`wakeAgent === false`): replaces the LLM composer. */
+[data-composer-below]:has(.relayDock) {
+	margin-block-start: 0;
+}
+
+:has(> [data-composer-below] .relayDock) > [data-composer] {
+	display: none;
+}
+
+.relayDock {
+	--bots-fill: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--bots-fill-hover: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--bots-fill-active: color-mix(in srgb, var(--semantic-color-text-primary) 11%, transparent);
+	--bots-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
+	--bots-muted: var(--semantic-color-text-secondary);
+	--bots-accent: var(--semantic-color-text-information);
+
+	flex: 1 0 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-inline-size: 0;
+	padding: 10px 12px;
+	box-sizing: border-box;
+	border: 1px solid var(--bots-hairline);
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 3%, var(--semantic-color-background-surface));
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.relayHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11.5px;
+}
+
+.relayBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
+
+.relayDot {
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	border: 1.5px solid color-mix(in srgb, var(--semantic-color-text-secondary) 65%, transparent);
+	box-sizing: border-box;
+}
+
+.relayDot[data-on] {
+	border-color: transparent;
+	background: var(--semantic-color-text-positive);
+}
+
+.relayNote {
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--bots-fill);
+	color: var(--bots-muted);
+	font-size: 11px;
+}
+
+.relayForm {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.relayInput {
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: 34px;
+	max-block-size: 180px;
+	margin: 0;
+	padding: 7px 10px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 9px;
+	outline: none;
+	resize: none;
+	background: var(--bots-fill);
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	line-height: 1.45;
+	transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+.relayInput::placeholder {
+	color: var(--bots-muted);
+	opacity: 0.85;
+}
+
+.relayInput:hover:not(:disabled),
+.relayInput:focus {
+	background: var(--bots-fill-hover);
+}
+
+.relayInput:focus {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.relayInput:disabled {
+	opacity: 0.55;
+}
+
+.relayFoot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	font-size: 11px;
+	color: var(--bots-muted);
+}
+
+.relayHint {
+	opacity: 0.85;
+}
+
+.relayStatus {
+	color: var(--semantic-color-text-negative);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn,
+	.field,
+	.relayInput,
+	.guideToggle,
+	.guideToggle > svg {
+		transition: none;
+	}
+}

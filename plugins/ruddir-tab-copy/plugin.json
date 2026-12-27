@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.tab-copy",
+	"version": "0.1.0",
+	"title": "Ruddir Tab Copy",
+	"description": "Right-click a pane tab or sidebar session to copy its ID, path, link or title.",
+	"icon": "link",
+	"requires": ["pi.layout", "pi.coding"]
+}

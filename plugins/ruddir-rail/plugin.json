@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.rail",
+	"version": "0.1.0",
+	"title": "Ruddir Rail",
+	"description": "A 48px far-left icon rail for the owner: Mia, Inbox, Work, Cockpit, Routines and Memory, with live subscription quota rings and a host RAM and disk ring. On a phone, a strip at the top of the sidebar drawer.",
+	"icon": "view_column_2",
+	"requires": ["pi.chrome", "pi.coding"]
+}

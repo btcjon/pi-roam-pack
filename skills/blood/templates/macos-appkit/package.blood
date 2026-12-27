@@ -1,0 +1,43 @@
+Package {
+    name: "mac_app"
+    version: "0.1.0"
+    entry: "mac_app.main"
+    toolchain: "0.0.24"
+    caps: [.Stdio]
+    ffi: Ffi {
+        symbols: [
+            "objc_getClass"
+            "sel_registerName"
+            "objc_allocateClassPair"
+            "objc_registerClassPair"
+            "class_addMethod"
+            "objc_setAssociatedObject"
+            "objc_getAssociatedObject"
+            "objc_retain"
+            "objc_release"
+            "objc_autoreleasePoolPush"
+            "objc_autoreleasePoolPop"
+            "calloc"
+            "free"
+            "mac_app_on_click"
+            "sharedApplication"
+            "setActivationPolicy:"
+            "alloc"
+            "init"
+            "new"
+            "initWithContentRect:styleMask:backing:defer:"
+            "contentView"
+            "initWithFrame:"
+            "addSubview:"
+            "setTitle:"
+            "setTarget:"
+            "setAction:"
+            "performClick:"
+            "stringWithUTF8String:"
+        ]
+        macos: Link {
+            frameworks: ["AppKit", "Foundation", "CoreGraphics"]
+            libs: ["objc"]
+        }
+    }
+}

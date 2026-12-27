@@ -1,0 +1,36 @@
+Package {
+    name: "ios_app"
+    version: "0.1.0"
+    toolchain: "0.0.24"
+    caps: []
+    ffi: Ffi {
+        symbols: [
+            "UIApplicationMain"
+            "objc_getClass"
+            "sel_registerName"
+            "objc_allocateClassPair"
+            "objc_registerClassPair"
+            "class_addMethod"
+            "class_addProtocol"
+            "objc_getProtocol"
+            "objc_retain"
+            "app_main"
+            "ios_app_scene_connect"
+            "alloc"
+            "init"
+            "new"
+            "initWithWindowScene:"
+            "setRootViewController:"
+            "makeKeyAndVisible"
+            "bounds"
+            "setView:"
+            "initWithFrame:"
+            "addSubview:"
+            "setBackgroundColor:"
+            "colorWithRed:green:blue:alpha:"
+            "setText:"
+            "setTextColor:"
+            "stringWithUTF8String:"
+        ]
+    }
+}

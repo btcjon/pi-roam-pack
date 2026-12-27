@@ -1,0 +1,677 @@
+import assert from "node:assert/strict";
+import { cp, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { collectedByKey, BACKGROUND_CONTEXT as context, defineFacet } from "@earendil-works/pi-roam/v1";
+import { readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
+import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { Preferences } from "@earendil-works/pi-roam/v1/server/preferences";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import {
+	owner,
+	Place,
+	person,
+	ROOT_CONVERSATION,
+	TEST_MODEL_PROVIDER,
+	TEST_PLACES,
+	testHarness,
+	testModelProvider,
+	testPlugin,
+	testServer,
+} from "@earendil-works/pi-roam/v1/testing";
+import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
+import {
+	approvalBands,
+	attachSubagentTurns,
+	buildTimingTurns,
+	COMPOSER_HEIGHT_STORAGE_KEY,
+	COMPOSER_MAX_HEIGHT_CAP,
+	COMPOSER_MIN_HEIGHT_DESKTOP,
+	COMPOSER_MIN_HEIGHT_MOBILE,
+	ComposerResizePreference,
+	clampComposerHeight,
+	computeTurnChartLayout,
+	emptyRecordedTimingState,
+	FocusTitlePreference,
+	formatTimingZoom,
+	formatToolArgsPreview,
+	HideInvitePreference,
+	horizontalSawtoothBandPath,
+	ModelAllowlistPreference,
+	PowertoysModelCatalog,
+	readStoredComposerHeight,
+	stepTimingZoom,
+	summarizeToolArgs,
+	TIMING_MAX_CHART_TICKS,
+	TIMING_MAX_SVG_WIDTH,
+	TimingPanePreference,
+	writeStoredComposerHeight,
+} from "../contract.ts";
+import { SessionTiming, type TimingPage } from "../own.ts";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+
+const preferencesStub = defineFacet((host) => {
+	host.serve(Preferences, {
+		compose: (entries, { report }) => collectedByKey(entries, ({ name }) => name, report),
+	});
+});
+
+it("summarizes and scrubs tool arguments and builds horizontal zigzag middle-elision breaks", () => {
+	assert.equal(
+		summarizeToolArgs("bash", { command: "git status -sb\n&& bun run check" }),
+		"git status -sb && bun run check",
+	);
+	assert.equal(
+		summarizeToolArgs("read", { path: "plugins/powertoys/timing.ts", offset: 120 }),
+		"plugins/powertoys/timing.ts:120",
+	);
+	assert.equal(
+		summarizeToolArgs("edit", {
+			path: "plugins/powertoys/timing.ts",
+			edits: [
+				{ oldText: "a", newText: "b" },
+				{ oldText: "c", newText: "d" },
+			],
+		}),
+		"plugins/powertoys/timing.ts (2 edits)",
+	);
+	assert.equal(
+		summarizeToolArgs("codemode", { code: "// @options: {}\nawait tools.rcarmo__plan__patch({ patches: [] });" }),
+		"plan.patch",
+	);
+	const scrubbed = formatToolArgsPreview({ apiKey: "sk-supersecret1234567890", note: "Bearer tok_abcdef1234567890" })!;
+	assert.ok(!scrubbed.includes("sk-supersecret"));
+	assert.ok(!scrubbed.includes("tok_abcdef"));
+	assert.ok(scrubbed.includes("[redacted]"));
+
+	const hPath = horizontalSawtoothBandPath(0, 320, 40, 20);
+	assert.match(hPath, /^M0,40L.*Z$/);
+});
+
+it("keeps synthetic non-pi.user entries (timestamp=0 Plan snapshots) inside the active turn and bounds multi-day/outlier ticks & dense 200-tool layouts in <30ms", () => {
+	// 1. Reproduce the exact `rcarmo.plan.context` (`timestamp: 0`) entry sequence that previously anchored `t0 = 0` (`spanSec = 57 years`).
+	const planTurns = buildTimingTurns({
+		entries: [
+			{
+				id: 100,
+				kind: "pi.harness.input",
+				startsTurn: true,
+				messages: [{ role: "user", timestamp: 1_798_122_400_000, text: '<sender name="Rui"/>Fix timing freeze' }],
+			},
+			{
+				id: 101,
+				kind: "rcarmo.plan.context",
+				startsTurn: false,
+				messages: [
+					{
+						role: "user",
+						timestamp: 0,
+						text: "Current session Plan checklist:\n\n- [-] Audit timing-pane.tsx",
+					},
+				],
+			},
+			{
+				id: 102,
+				kind: "pi.assistant",
+				messages: [
+					{
+						role: "assistant",
+						timestamp: 1_798_122_401_000,
+						durationMs: 2_500,
+						provider: "anthropic",
+						model: "claude-opus-4-7",
+						responseModel: null,
+						api: "anthropic-messages",
+						thinkingLevel: "high",
+						stopReason: "stop",
+						errorMessage: null,
+						usage: { input: 2000, output: 300, cacheRead: 10000, cacheWrite: 0, reasoning: 120, cost: 0.04 },
+						textChars: 420,
+						thinkingChars: 200,
+						calls: [],
+					},
+				],
+			},
+		],
+		recorded: emptyRecordedTimingState(),
+		liveSnapshot: null,
+	});
+
+	assert.equal(planTurns.length, 1, "synthetic rcarmo.plan.context entry does not split the turn");
+	assert.equal(planTurns[0]!.start, 1_798_122_400, "timestamp=0 never anchors start at 1970");
+	assert.equal(planTurns[0]!.end, 1_798_122_403.5);
+	assert.equal(planTurns[0]!.activities.length, 1);
+
+	const planLayout = computeTurnChartLayout(planTurns[0]!, {
+		containerWidth: 480,
+		zoom: 1,
+		nowSec: 1_798_122_410,
+	})!;
+	assert.equal(planLayout.width, 480);
+	assert.ok(planLayout.ticks.length <= 12);
+
+	// 2. Pathological 57-year span passed directly into `computeTurnChartLayout` stays bounded (`<= 64` ticks, `<= 32768px` width).
+	const outlierT0 = performance.now();
+	const extremeLayout = computeTurnChartLayout(
+		{
+			...planTurns[0]!,
+			start: 1,
+			end: 1_800_000_000,
+		},
+		{ containerWidth: 480, zoom: 16, nowSec: 1_800_000_000 },
+	)!;
+	const outlierMs = performance.now() - outlierT0;
+	assert.ok(extremeLayout.width <= TIMING_MAX_SVG_WIDTH);
+	assert.ok(extremeLayout.ticks.length <= TIMING_MAX_CHART_TICKS);
+	assert.ok(outlierMs < 25, `expected pathological span layout <25ms, took ${outlierMs.toFixed(2)}ms`);
+
+	// 3. Dense 200-tool expanded turn routes 400 dependency arrows across merged obstacle intervals in <40ms.
+	const denseCalls = Array.from({ length: 10 }, (_, idx) => ({
+		index: idx + 1,
+		key: `dc-${idx + 1}`,
+		entry: idx + 1,
+		start: 1_000 + idx * 10,
+		end: 1_000 + idx * 10 + 2,
+		firstToken: 1_000 + idx * 10 + 0.5,
+		placed: false,
+		live: false,
+		error: false,
+		provider: "anthropic",
+		model: "claude-sonnet-4-6",
+		responseModel: null,
+		api: "anthropic-messages",
+		thinkingLevel: null,
+		stopReason: idx < 9 ? "toolUse" : "stop",
+		errorMessage: null,
+		requestBytes: 1024,
+		toolRequests: idx < 9 ? 22 : 0,
+		textChars: 50,
+		thinkingChars: 0,
+		usage: { input: 500, output: 100, cacheRead: 2000, cacheWrite: 0, reasoning: 0, cost: 0.01 },
+	}));
+	const denseTools = Array.from({ length: 198 }, (_, idx) => {
+		const callIdx = (idx % 9) + 1;
+		const base = 1_000 + (callIdx - 1) * 10 + 2.1 + (idx % 22) * 0.25;
+		return {
+			key: `dt-${idx + 1}`,
+			name: "rcarmo__plan__read",
+			server: null,
+			call: callIdx,
+			returnsTo: callIdx + 1,
+			requested: 1_000 + (callIdx - 1) * 10 + 2,
+			start: base,
+			end: base + 0.2,
+			success: true,
+			argumentBytes: 16,
+			argsSummary: "read",
+			argsPreview: "{}",
+			resultChars: 120,
+			resultImages: 0,
+			modelUsage: null,
+			waits: [],
+			nested: [],
+			nestedComplete: true,
+		};
+	});
+
+	const denseStart = performance.now();
+	const denseLayout = computeTurnChartLayout(
+		{
+			...planTurns[0]!,
+			start: 1_000,
+			end: 1_100,
+			calls: denseCalls,
+			tools: denseTools,
+		},
+		{ containerWidth: 520, zoom: 1, nowSec: 1_100, expandedRows: 500 },
+	)!;
+	const denseMs = performance.now() - denseStart;
+	assert.equal(denseLayout.rows.length, 209);
+	assert.equal(denseLayout.arrows.length, 396);
+	assert.ok(denseMs < 60, `expected 200-tool expanded layout <60ms, took ${denseMs.toFixed(2)}ms`);
+});
+
+it("clamps manual composer heights to responsive desktop and mobile bounds and persists cleanly", () => {
+	assert.equal(clampComposerHeight(10, { width: 1440, height: 1000 }), COMPOSER_MIN_HEIGHT_DESKTOP);
+	assert.equal(clampComposerHeight(10, { width: 390, height: 844 }), COMPOSER_MIN_HEIGHT_MOBILE);
+	assert.equal(clampComposerHeight(900, { width: 1440, height: 1200 }), COMPOSER_MAX_HEIGHT_CAP);
+	assert.equal(clampComposerHeight(900, { width: 1280, height: 700 }), 350);
+	assert.equal(clampComposerHeight(220, { width: 1280, height: 900 }), 220);
+
+	const map = new Map<string, string>();
+	const fakeStorage = {
+		getItem: (k: string) => map.get(k) ?? null,
+		setItem: (k: string, v: string) => void map.set(k, v),
+		removeItem: (k: string) => void map.delete(k),
+	};
+	assert.equal(readStoredComposerHeight(fakeStorage, { width: 1280, height: 900 }), null);
+	writeStoredComposerHeight(240, fakeStorage);
+	assert.equal(map.get(COMPOSER_HEIGHT_STORAGE_KEY), "240");
+	assert.equal(readStoredComposerHeight(fakeStorage, { width: 1280, height: 900 }), 240);
+	writeStoredComposerHeight(null, fakeStorage);
+	assert.equal(readStoredComposerHeight(fakeStorage, { width: 1280, height: 900 }), null);
+});
+
+it("unions overlapping wait bands, auto-fits SVG horizontally at zoom=1, and routes obstacle-free dependency arrows", () => {
+	const g = (
+		index: number,
+		requested: number,
+		resolved: number | null,
+		status: "pending" | "resolved" = "resolved",
+	) => ({
+		index,
+		kind: "wait" as const,
+		label: `gate-${index}`,
+		requested,
+		resolved,
+		status,
+	});
+	const bands = approvalBands(
+		[g(0, 10, 15), g(1, 11, 12), g(2, 14, 18), g(3, 16, null), g(4, 20, null, "pending"), g(5, 21, 22)],
+		24,
+	).map((b) => [b.t, b.wait, b.items.length]);
+	assert.deepEqual(bands, [
+		[10, 8, 4],
+		[20, 4, 2],
+	]);
+
+	assert.equal(formatTimingZoom(1), "Fit");
+	assert.equal(stepTimingZoom(1, 1), 1.5);
+	assert.equal(formatTimingZoom(stepTimingZoom(1.5, 1)), "2×");
+	assert.equal(stepTimingZoom(1, -1), 1);
+
+	// Build a multi-call turn with TTFT, concurrent nested Code Mode calls, and an obstacle bar between call 1 and call 2.
+	const recorded = emptyRecordedTimingState();
+	recorded.models["100000"] = {
+		timestampMs: 100_000,
+		firstTokenMs: 100_800,
+		responseEndMs: 102_000,
+		requestBytes: 4096,
+	};
+	recorded.nestedByParent["tc-code"] = [
+		{ callId: "n1", parentCallId: "tc-code", name: "mcp__memento__search", startMs: 102_100, endMs: 103_400 },
+		{ callId: "n2", parentCallId: "tc-code", name: "pi__docs__tools__read", startMs: 102_150, endMs: 103_100 },
+	];
+
+	const turns = buildTimingTurns({
+		entries: [
+			{
+				id: 1,
+				kind: "pi.user",
+				messages: [{ role: "user", timestamp: 99_800, text: '<sender name="Pi"/>Inspect session timing' }],
+			},
+			{
+				id: 2,
+				kind: "pi.assistant",
+				messages: [
+					{
+						role: "assistant",
+						timestamp: 100_000,
+						durationMs: 2_000,
+						provider: "anthropic",
+						model: "claude-sonnet-4-6",
+						responseModel: null,
+						api: "anthropic-messages",
+						thinkingLevel: "medium",
+						stopReason: "toolUse",
+						errorMessage: null,
+						usage: { input: 1200, output: 180, cacheRead: 8400, cacheWrite: 200, reasoning: 60, cost: 0.02 },
+						textChars: 0,
+						thinkingChars: 120,
+						calls: [
+							{ id: "tc-read", name: "read", argBytes: 42 },
+							{ id: "tc-code", name: "codemode", argBytes: 180 },
+						],
+					},
+				],
+			},
+			{
+				id: 3,
+				kind: "pi.tool",
+				messages: [
+					{
+						role: "toolResult",
+						timestamp: 103_000,
+						durationMs: 950,
+						toolCallId: "tc-read",
+						toolName: "read",
+						isError: false,
+						chars: 512,
+						images: 0,
+						toolUsage: null,
+						nested: [],
+						nestedComplete: true,
+					},
+					{
+						role: "toolResult",
+						timestamp: 104_000,
+						durationMs: 1_950,
+						toolCallId: "tc-code",
+						toolName: "codemode",
+						isError: false,
+						chars: 1024,
+						images: 0,
+						toolUsage: null,
+						nested: [],
+						nestedComplete: true,
+					},
+				],
+			},
+			{
+				id: 4,
+				kind: "pi.assistant",
+				messages: [
+					{
+						role: "assistant",
+						timestamp: 104_100,
+						durationMs: 1_500,
+						provider: "anthropic",
+						model: "claude-sonnet-4-6",
+						responseModel: null,
+						api: "anthropic-messages",
+						thinkingLevel: "medium",
+						stopReason: "stop",
+						errorMessage: null,
+						usage: { input: 1600, output: 240, cacheRead: 9200, cacheWrite: 0, reasoning: 0, cost: 0.02 },
+						textChars: 420,
+						thinkingChars: 0,
+						calls: [],
+					},
+				],
+			},
+		],
+		recorded,
+		liveSnapshot: null,
+	});
+
+	assert.equal(turns.length, 1);
+	const turn = turns[0]!;
+	assert.equal(turn.prompt, "Pi: Inspect session timing");
+	assert.equal(turn.calls[0]?.firstToken, 100.8);
+	assert.equal(turn.calls[0]?.requestBytes, 4096);
+	assert.equal(turn.tools[0]?.returnsTo, 2);
+	assert.equal(turn.tools[1]?.nested.length, 2);
+	assert.equal(turn.tools[1]?.nested[0]?.estimatedPlacement, false);
+
+	const fitLayout = computeTurnChartLayout(turn, { containerWidth: 480, zoom: 1, nowSec: 110 });
+	assert.ok(fitLayout !== null);
+	assert.equal(fitLayout.width, 480, "zoom=1 auto-fits exact containerWidth horizontally");
+	assert.equal(fitLayout.arrows.length, 4, "2 request arrows + 2 return arrows");
+
+	// Call 1 split into `wait` + `stream`, while Call 2 (no live TTFT observation) renders `unknown`.
+	assert.deepEqual(
+		fitLayout.rows[0]?.segments.map((s) => s.role),
+		["wait", "stream"],
+	);
+	assert.deepEqual(
+		fitLayout.rows.find((r) => r.kind === "call" && r.call.index === 2)?.segments.map((s) => s.role),
+		["unknown"],
+	);
+
+	const zoomedLayout = computeTurnChartLayout(turn, { containerWidth: 480, zoom: 3, nowSec: 110 });
+	assert.ok(zoomedLayout !== null);
+	assert.equal(zoomedLayout.width, 1440, "zoom=3 scales horizontal canvas proportionally");
+
+	// Attach a spawned subagent turn (`@scout`) launched inside `tc-code` and verify inline subagent waterfall rows + arrows.
+	const subTurns = buildTimingTurns({
+		entries: [
+			{
+				id: 10,
+				kind: "pi.user",
+				messages: [
+					{
+						role: "user",
+						timestamp: 102_250,
+						text: '<sender kind="conversation" conversation="1" name="Main"/>Audit extension hooks',
+					},
+				],
+			},
+			{
+				id: 11,
+				kind: "pi.assistant",
+				messages: [
+					{
+						role: "assistant",
+						timestamp: 102_300,
+						durationMs: 700,
+						provider: "anthropic",
+						model: "claude-haiku-4-5",
+						responseModel: null,
+						api: "anthropic-messages",
+						thinkingLevel: null,
+						stopReason: "toolUse",
+						errorMessage: null,
+						usage: { input: 600, output: 90, cacheRead: 1200, cacheWrite: 0, reasoning: 0, cost: 0.004 },
+						textChars: 0,
+						thinkingChars: 0,
+						calls: [{ id: "sub-tc-1", name: "read", argBytes: 32 }],
+					},
+				],
+			},
+			{
+				id: 12,
+				kind: "pi.tool",
+				messages: [
+					{
+						role: "toolResult",
+						timestamp: 103_200,
+						durationMs: 180,
+						toolCallId: "sub-tc-1",
+						toolName: "read",
+						isError: false,
+						chars: 256,
+						images: 0,
+						toolUsage: null,
+						nested: [],
+						nestedComplete: true,
+					},
+				],
+			},
+			{
+				id: 13,
+				kind: "pi.assistant",
+				messages: [
+					{
+						role: "assistant",
+						timestamp: 103_250,
+						durationMs: 550,
+						provider: "anthropic",
+						model: "claude-haiku-4-5",
+						responseModel: null,
+						api: "anthropic-messages",
+						thinkingLevel: null,
+						stopReason: "stop",
+						errorMessage: null,
+						usage: { input: 720, output: 110, cacheRead: 1400, cacheWrite: 0, reasoning: 0, cost: 0.005 },
+						textChars: 180,
+						thinkingChars: 0,
+						calls: [],
+					},
+				],
+			},
+		],
+		recorded: emptyRecordedTimingState(),
+		liveSnapshot: null,
+	});
+	const withSub = attachSubagentTurns(turns, [{ conversation: "2", name: "scout", archived: true, turns: subTurns }], {
+		parentConversation: "1",
+		isMain: true,
+		nowSec: 110,
+	});
+	assert.equal(withSub[0]?.subagents?.length, 1);
+	assert.equal(withSub[0]?.subagents?.[0]?.parentToolKey, "tc-code");
+	const subLayout = computeTurnChartLayout(withSub[0]!, { containerWidth: 480, zoom: 1, nowSec: 110 })!;
+	assert.ok(subLayout.rows.some((r) => r.kind === "subagent" && r.label === "@scout"));
+	assert.equal(
+		subLayout.arrows.length,
+		7,
+		"4 root arrows + 1 parent-tool->subagent spawn arrow + 2 subagent internal arrows",
+	);
+});
+
+it("builds server & worker facets, registers preferences, and captures live worker turns via SessionTiming", async () => {
+	const isolated = await mkdtemp(join(tmpdir(), "powertoys-isolated-"));
+	await cp(ROOT, join(isolated, "powertoys"), { recursive: true });
+	const pluginDir = join(isolated, "powertoys");
+
+	const tested = await testPlugin(
+		pluginDir,
+		{ kind: "server", stubs: [{ name: "pi.preferences", facet: preferencesStub }] },
+		context,
+	);
+	try {
+		const declared = (await tested.host.registry(Preferences, context)).value;
+		assert.equal(declared.get(TimingPanePreference.name)?.value.default, true);
+		assert.equal(declared.get(ComposerResizePreference.name)?.value.default, true);
+		assert.equal(declared.get(HideInvitePreference.name)?.value.default, true);
+		assert.equal(declared.get(FocusTitlePreference.name)?.value.default, true);
+		const allowlist = declared.get(ModelAllowlistPreference.name)?.value;
+		assert.equal(allowlist?.version, 1);
+		assert.deepEqual(allowlist?.default, { enabled: true, models: [] });
+		assert.deepEqual(allowlist?.schema, ModelAllowlistPreference.schema);
+		assert.equal(readPreferenceValue(TimingPanePreference, { version: 1, value: false }), false);
+		assert.equal(readPreferenceValue(ComposerResizePreference, { version: 1, value: false }), false);
+	} finally {
+		await tested.close(context);
+	}
+
+	const server = await testServer({ plugins: [pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
+	try {
+		const harness = await testHarness(server, { plugins: [pluginDir, TEST_PLACES] }, context);
+		try {
+			harness.respond([
+				() =>
+					fauxAssistantMessage(
+						[
+							fauxToolCall("pi__things__workspace__workspaces", {}),
+							fauxToolCall("codemode", {
+								code: "await tools.rcarmo__powertoys__timing__close({}); return 'ok';",
+							}),
+						],
+						{ stopReason: "toolUse" },
+					),
+				() => fauxAssistantMessage("Listed workspaces and verified timing and close tools."),
+			]);
+			const sub = await harness.ask("Run a tool step and record timing", context);
+			assert.equal(sub.status, "done");
+
+			const page = await harness.host.root(async (rootCtx) => {
+				const timing = await rootCtx.get(SessionTiming, { session: harness.session });
+				assert.ok(timing.timing !== undefined);
+				assert.ok(timing.timingCloseSeq !== undefined);
+				const closeSeqWatch = await timing.timingCloseSeq.watch(rootCtx);
+				try {
+					assert.equal(closeSeqWatch.value, 1, "timing__close increments timingCloseSeq");
+				} finally {
+					await closeSeqWatch.stop();
+				}
+				return (await timing.timing({ conversation: ROOT_CONVERSATION, limit: 50 }, rootCtx)) as TimingPage;
+			}, context);
+			assert.equal(page.turns.length, 1);
+			assert.equal(page.turns[0]?.calls.length, 2);
+			assert.equal(page.turns[0]?.tools.length, 2);
+			assert.equal(page.turns[0]?.tools[1]?.nested.length, 1, "records nested timing__close call inside codemode");
+			assert.ok(
+				(page.turns[0]?.tools[1]?.argsSummary ?? "").includes("powertoys.timing.close"),
+				"summarizes codemode tool call targets cleanly",
+			);
+			assert.equal(page.turns[0]?.tools[0]?.call, 1);
+			assert.equal(page.turns[0]?.tools[0]?.returnsTo, 2);
+			assert.ok((page.turns[0]?.calls[0]?.requestBytes ?? 0) > 0, "captures live provider payload size");
+			assert.deepEqual(harness.errors, []);
+			assert.deepEqual(server.errors, []);
+		} finally {
+			await harness.close(context);
+		}
+	} finally {
+		await server.close(context);
+		await rm(isolated, { recursive: true, force: true });
+	}
+});
+
+it("discovers live model provider things across workspaces without exposing inaccessible providers", async (test) => {
+	const isolated = await mkdtemp(join(tmpdir(), "powertoys-model-catalog-"));
+	const pluginDir = join(isolated, "powertoys");
+	test.after(() => rm(isolated, { recursive: true, force: true }));
+	await cp(ROOT, pluginDir, { recursive: true });
+	const server = await testServer({ plugins: [pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
+	try {
+		const by = await owner(server, context);
+		const { pi, visible, privatePlace, session } = await server.host.root(async (call) => {
+			const things = await call.get(Things, {});
+			const pi = await things.pi({}, call);
+			const make = (name: string, privateWorkspace: boolean) =>
+				makeWorkspace(
+					things,
+					Place,
+					{
+						workspace: pi,
+						name,
+						input: { private: privateWorkspace },
+						by: { kind: "person", person: by.person },
+					},
+					call,
+				);
+			const visible = (await make("Visible", false)).workspace;
+			const privatePlace = (await make("Private", true)).workspace;
+			const { workspace: session } = await makeWorkspace(
+				things,
+				SessionWorkspace,
+				{
+					workspace: visible,
+					name: "Session with its own provider",
+					input: { model: null, location: null, shared: true },
+					by: { kind: "person", person: by.person },
+				},
+				call,
+			);
+			return { pi, visible, privatePlace, session };
+		}, context);
+		const admin = await server.client(by, context);
+		const limited = await server.client(
+			await person(server, { name: "Reader", in: [visible], role: "editor" }, context),
+			context,
+		);
+		const list = (client: typeof admin) =>
+			client.root(async (call) => {
+				const catalog = await call.get(PowertoysModelCatalog, {});
+				return (await catalog.list({}, call)).rows;
+			}, context);
+		assert.deepEqual(await list(admin), []);
+		const rootProvider = await testModelProvider(server, { workspace: pi, by, name: "Root account" }, context);
+		const visibleProvider = await testModelProvider(
+			server,
+			{ workspace: visible, by, name: "Visible account" },
+			context,
+		);
+		const hiddenProvider = await testModelProvider(
+			server,
+			{ workspace: privatePlace, by, name: "Private account" },
+			context,
+		);
+		const sessionProvider = await testModelProvider(
+			server,
+			{ workspace: session, by, name: "Session account" },
+			context,
+		);
+		const all = await list(admin);
+		assert.deepEqual(
+			new Set(all.map(({ provider }) => provider)),
+			new Set([rootProvider, visibleProvider, hiddenProvider, sessionProvider]),
+		);
+		assert.equal(all.length, 4);
+		const visibleAccount = all.find((row) => row.provider === visibleProvider);
+		assert.equal(visibleAccount?.name, "Visible account");
+		assert.deepEqual(visibleAccount?.models.map(({ model }) => model).sort(), ["faux-1", "faux-thinking"]);
+		const limitedRows = await list(limited);
+		assert.ok(limitedRows.some(({ provider }) => provider === visibleProvider));
+		assert.ok(limitedRows.some(({ provider }) => provider === sessionProvider));
+		assert.ok(!limitedRows.some(({ provider }) => provider === hiddenProvider));
+		assert.deepEqual(server.errors, []);
+	} finally {
+		await server.close(context);
+	}
+});

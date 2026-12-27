@@ -1,0 +1,172 @@
+/// Runnable CLI template: parse CSV (`category,amount`) from a file or stdin and print sorted totals.
+namespace csv_totals
+
+@derive(cli.Command)
+pub struct Args {
+    @cli.Command(short: "d", help: "Field delimiter (single ASCII char)", default: ",")
+    delim: str,
+    @cli.Command(help: "Skip the first header line", default: "true")
+    header: bool,
+    @cli.Command(positional: true, help: "Input CSV file path (reads stdin when omitted)")
+    files: Vec<str>,
+}
+
+@derive(Eq, Show)
+pub struct Total {
+    pub category: str,
+    pub amount: i64,
+}
+
+@derive(Eq, Show)
+pub enum CsvError {
+    BadDelimiter { value: str },
+    BadRow { line: u64, detail: str },
+    BadNumber { line: u64, value: str },
+    Overflow { line: u64 },
+}
+
+/// Split one RFC-4180-style CSV line (handles quoted fields and `""` escapes).
+pub fn split_csv_line(line: str, delim: u8) -> Vec<str> fails { CsvError } {
+    let bytes: [u8] = line
+    let fields: Vec<str> = []
+    let cur = std.bytes.Bytes.new()
+    let in_quotes = false
+    let i: u64 = 0
+    while i < bytes.len() {
+        let b = bytes[i]
+        if in_quotes {
+            if b == '"' {
+                if i + 1 < bytes.len() && bytes[i + 1] == '"' {
+                    cur.push_byte('"')
+                    i += 2
+                } else {
+                    in_quotes = false
+                    i += 1
+                }
+            } else {
+                cur.push_byte(b)
+                i += 1
+            }
+        } else if b == '"' && cur.is_empty() {
+            in_quotes = true
+            i += 1
+        } else if b == delim {
+            let s = cur.to_str() ?? ""
+            fields.push(s)
+            cur.clear()
+            i += 1
+        } else {
+            cur.push_byte(b)
+            i += 1
+        }
+    }
+    if in_quotes {
+        fail CsvError.BadRow { line: 0, detail: "unclosed quote" }
+    }
+    let last = cur.to_str() ?? ""
+    fields.push(last)
+    fields
+}
+
+/// Parse `category,amount` rows and return totals sorted descending by amount, then by category name.
+pub fn summarize(text: str, delim: u8, skip_header: bool) -> Vec<Total> fails { CsvError } {
+    let totals = Map.new<str, i64>()
+    let lines = text.lines()
+    let start: u64 = if skip_header && !lines.is_empty() { 1 } else { 0 }
+
+    for idx in start..lines.len() {
+        let raw = lines[idx].trim()
+        if raw.is_empty() {
+            // skip blank lines
+        } else {
+            let line_no = idx + 1
+            let fields = try { split_csv_line(raw, delim)? } catch {
+                CsvError.BadRow { detail, .. } => fail CsvError.BadRow { line: line_no, detail },
+                e => fail e,
+            }
+            if fields.len() < 2 {
+                fail CsvError.BadRow { line: line_no, detail: "expected at least 2 columns" }
+            }
+            let cat = fields[0].trim()
+            let amt_str = fields[1].trim()
+            let amt = try { std.num.parse_i64(amt_str)? } catch {
+                std.Malformed { .. } => fail CsvError.BadNumber { line: line_no, value: amt_str.clone() },
+                std.Overflow {} => fail CsvError.Overflow { line: line_no },
+            }
+            let prev = totals.lookup(cat) ?? 0i64
+            let next = try { prev.checked_add(amt)? } catch {
+                std.Overflow {} => fail CsvError.Overflow { line: line_no },
+            }
+            totals.insert(cat.clone(), next)
+        }
+    }
+
+    let out: Vec<Total> = []
+    totals.for_each { k, v => out.push(Total { category: k.clone(), amount: v }) }
+    out.sort_by { a, b =>
+        match b.amount.cmp(a.amount) {
+            .Equal => a.category.cmp(b.category),
+            ord => ord,
+        }
+    }
+    out
+}
+
+pub fn format_totals(rows: Vec<Total>) -> str {
+    let out = std.bytes.Bytes.new()
+    for row in rows {
+        out.push_str(row.category)
+        out.push_byte('\t')
+        out.push_i64(row.amount)
+        out.push_byte('\n')
+    }
+    out.to_str() ?? ""
+}
+
+pub fn run_cli(args: Args) -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, CsvError } {
+    if args.delim.len() != 1 {
+        fail CsvError.BadDelimiter { value: args.delim.clone() }
+    }
+    let delim = args.delim.byte(0)
+    let text = if !args.files.is_empty() {
+        std.sys.Fs.read_text(args.files[0])?
+    } else {
+        std.sys.Stdio.read_all_bytes(16 * 1024 * 1024)?.to_str()?
+    }
+    let rows = summarize(text, delim, args.header)?
+    std.sys.Stdio.write_out(format_totals(rows))?
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        let args = cli.parse<Args>(std.os.args())?
+        run_cli(args)?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("io error: $path")
+            1
+        },
+        std.Malformed { at } => {
+            std.sys.Stdio.eprintln("invalid utf-8 at byte $at")
+            2
+        },
+        CsvError.BadDelimiter { value } => {
+            std.sys.Stdio.eprintln("invalid delimiter: $value")
+            2
+        },
+        CsvError.BadRow { line, detail } => {
+            std.sys.Stdio.eprintln("csv error on line $line: $detail")
+            2
+        },
+        CsvError.BadNumber { line, value } => {
+            std.sys.Stdio.eprintln("bad integer on line $line: $value")
+            2
+        },
+        CsvError.Overflow { line } => {
+            std.sys.Stdio.eprintln("integer overflow on line $line")
+            2
+        },
+        u => cli.report(u),
+    }
+}

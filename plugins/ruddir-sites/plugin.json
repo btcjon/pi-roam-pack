@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.sites",
+	"version": "0.1.0",
+	"title": "Sites",
+	"description": "Small static sites kept on this machine: agents and people save a page, a leak guard checks it for secrets, and it is public at once at an address to share.",
+	"icon": "public",
+	"requires": ["pi.coding", "pi.html-widgets", "pi.layout", "pi.markdown-documents"]
+}

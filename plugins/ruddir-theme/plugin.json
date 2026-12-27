@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.theme",
+	"version": "0.1.0",
+	"title": "Ruddir Theme",
+	"description": "The Ruddir look for all of Pi Roam: obsidian and graphite layers, quiet hairlines, one restrained cyan, in dark and light.",
+	"icon": "visibility",
+	"requires": ["pi.chrome"]
+}

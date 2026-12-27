@@ -1,0 +1,910 @@
+/* The Usage & Plans dashboard. It lays itself out by its own width (`uplan`), so a narrow split pane and a phone look alike. */
+
+.uplan {
+	--up-gemini: oklch(62% 0.19 358);
+	--up-claude: oklch(67% 0.135 42);
+	--up-chatgpt: oklch(70% 0.125 210);
+	--up-grok: oklch(62% 0.035 265);
+	--up-other: oklch(72% 0.13 85);
+	--up-gemini-mark: oklch(56% 0.16 300);
+	--up-won: oklch(53% 0.145 152);
+	--up-warn: oklch(60% 0.13 70);
+	--up-bad: oklch(56% 0.19 25);
+	--up-card: var(--semantic-color-background-canvas);
+	--up-line: var(--semantic-color-border-secondary);
+	--up-quiet: var(--semantic-color-text-secondary);
+
+	container: uplan / inline-size;
+	min-inline-size: 0;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-size: 0.875rem;
+	line-height: 1.45;
+	font-variant-numeric: tabular-nums;
+}
+
+:root[data-color-scheme="dark"] .uplan {
+	--up-gemini: oklch(61% 0.185 358);
+	--up-claude: oklch(68% 0.13 42);
+	--up-chatgpt: oklch(86% 0.13 205);
+	--up-grok: oklch(68% 0.045 265);
+	--up-gemini-mark: oklch(68% 0.14 300);
+	--up-won: oklch(76% 0.185 152);
+	--up-warn: oklch(80% 0.14 80);
+	--up-bad: oklch(70% 0.17 25);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme]) .uplan {
+		--up-gemini: oklch(61% 0.185 358);
+		--up-claude: oklch(68% 0.13 42);
+		--up-chatgpt: oklch(86% 0.13 205);
+		--up-grok: oklch(68% 0.045 265);
+		--up-gemini-mark: oklch(68% 0.14 300);
+		--up-won: oklch(76% 0.185 152);
+		--up-warn: oklch(80% 0.14 80);
+		--up-bad: oklch(70% 0.17 25);
+	}
+}
+
+.uplan[data-place="pane"] {
+	flex: 1;
+	min-block-size: 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	background: var(--semantic-color-background-canvas);
+}
+
+.uplan-inner {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	max-inline-size: 72rem;
+	margin-inline: auto;
+	padding: 0.75rem 1rem 3rem;
+}
+
+.uplan[data-place="section"] .uplan-inner {
+	padding-inline: 0;
+}
+
+:where(.uplan) :where(h2, h3, h4, p, dl, dd, ul, fieldset) {
+	margin: 0;
+	padding: 0;
+}
+
+:where(.uplan) :where(h3, h4) {
+	font: inherit;
+	font-weight: 600;
+}
+
+.uplan button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.uplan :is(button, select, a, summary):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+}
+
+.uplan-note {
+	color: var(--up-quiet);
+}
+
+/* The top bar */
+
+.uplan-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-block-end: -1rem;
+}
+
+.uplan-bar h2 {
+	font: inherit;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.uplan-switch {
+	display: flex;
+	margin-inline-start: auto;
+	padding: 3px;
+	border: 0;
+	border-radius: 0.625rem;
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.uplan[data-place="section"] .uplan-switch {
+	margin-inline-start: 0;
+	margin-inline-end: auto;
+}
+
+.uplan-switch button {
+	min-block-size: 1.875rem;
+	padding-inline: 0.75rem;
+	border: 0;
+	border-radius: 0.4375rem;
+	background: none;
+	color: var(--up-quiet);
+}
+
+.uplan-switch button[aria-pressed="true"] {
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	box-shadow: 0 1px 2px oklch(0% 0 0 / 0.12);
+}
+
+.uplan-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border: 0;
+	border-radius: 0.625rem;
+	background: none;
+}
+
+.uplan-icon:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.uplan-icon[aria-busy="true"] > * {
+		animation: uplan-turn 900ms linear infinite;
+	}
+
+	.uplan-chevron {
+		transition: rotate 160ms ease-out;
+	}
+}
+
+@keyframes uplan-turn {
+	to {
+		rotate: 1turn;
+	}
+}
+
+/* What the plans saved */
+
+.uplan-hero {
+	position: relative;
+	padding: 1.25rem;
+	border: 1px solid var(--up-line);
+	border-radius: 1.125rem;
+	background: var(--semantic-color-background-surface);
+}
+
+.uplan-hero[data-won] {
+	border-color: color-mix(in oklab, var(--up-won) 32%, var(--up-line));
+	background:
+		radial-gradient(
+			120% 130% at 0% 0%,
+			color-mix(in oklab, var(--up-won) 17%, transparent),
+			transparent 46%
+		),
+		radial-gradient(
+			70% 90% at 100% 100%,
+			color-mix(in oklab, var(--up-won) 13%, transparent),
+			transparent 60%
+		), var(--semantic-color-background-surface);
+}
+
+.uplan-fold {
+	position: absolute;
+	inset-block-start: 0.75rem;
+	inset-inline-end: 0.75rem;
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.uplan-hero[data-folded] .uplan-chevron,
+.uplan details:not([open]) .uplan-chevron {
+	rotate: 180deg;
+}
+
+.uplan-headline {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.uplan-headline h3 {
+	padding-inline-end: 3rem;
+	color: var(--semantic-color-text-on-secondary-fill);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.uplan-headline strong {
+	display: block;
+	margin-block: 0.375rem 0.25rem;
+	font-size: clamp(2.5rem, 14.5cqi, 5.25rem);
+	font-weight: 650;
+	line-height: 1.05;
+	letter-spacing: -0.045em;
+}
+
+.uplan-hero[data-won] :is(.uplan-headline strong, [data-stat="value"] dd) {
+	color: var(--up-won);
+}
+
+.uplan-stats {
+	display: grid;
+	grid-template-columns: auto auto auto;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+}
+
+.uplan-stats dt {
+	color: var(--up-quiet);
+	font-size: 0.8125rem;
+}
+
+.uplan-stats dd {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.uplan-compare {
+	display: grid;
+	gap: 0.875rem;
+	margin-block: 1.5rem;
+}
+
+.uplan-row {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.375rem 1rem;
+	align-items: center;
+}
+
+.uplan-row > b {
+	font-weight: 600;
+	text-align: end;
+}
+
+.uplan-track {
+	display: flex;
+	gap: 3px;
+	grid-column: 1 / -1;
+	grid-row: 2;
+	block-size: 2.25rem;
+}
+
+.uplan-track > * {
+	min-inline-size: 2px;
+	border-radius: 0.375rem;
+}
+
+.uplan-plan-fill {
+	background: var(--semantic-color-text-secondary);
+}
+
+.uplan-track em {
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border: 1.5px dashed var(--up-won);
+	background: repeating-linear-gradient(
+		-45deg,
+		color-mix(in oklab, var(--up-won) 20%, transparent) 0 8px,
+		transparent 8px 18px
+	);
+	color: var(--up-won);
+	font-style: normal;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.uplan [data-family="gemini"] {
+	--up-own: var(--up-gemini);
+	--up-mark: var(--up-gemini-mark);
+}
+
+.uplan [data-family="claude"] {
+	--up-own: var(--up-claude);
+	--up-mark: var(--up-claude);
+}
+
+.uplan [data-family="chatgpt"] {
+	--up-own: var(--up-chatgpt);
+}
+
+.uplan [data-family="grok"] {
+	--up-own: var(--up-grok);
+}
+
+.uplan [data-family="other"] {
+	--up-own: var(--up-other);
+}
+
+.uplan-fill {
+	background: var(--up-own);
+	fill: var(--up-own);
+}
+
+.uplan-dot {
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 50%;
+	background: var(--up-own);
+}
+
+.uplan-mark {
+	display: inline-flex;
+	flex: none;
+	color: var(--up-mark, var(--semantic-color-text-primary));
+}
+
+.uplan-plans,
+.uplan-quotas {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.uplan-plan,
+.uplan-quota {
+	min-inline-size: 0;
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--up-line);
+	border-radius: 0.875rem;
+	background: var(--up-card);
+}
+
+.uplan :is(.uplan-plan, .uplan-quota) > header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.uplan-plan h4,
+.uplan-quota h4 {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.uplan-plan header b {
+	margin-inline-start: auto;
+	color: var(--up-quiet);
+	font-weight: 600;
+}
+
+.uplan-plan header b[data-won] {
+	color: var(--up-won);
+}
+
+.uplan-select {
+	position: relative;
+	display: block;
+	margin-block: 0.75rem;
+}
+
+.uplan-select select {
+	appearance: none;
+	inline-size: 100%;
+	min-block-size: 2.25rem;
+	padding-inline: 0.75rem 2rem;
+	border: 1px solid var(--up-line);
+	border-radius: 0.5rem;
+	background: var(--up-card);
+	color: inherit;
+	font: inherit;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+
+.uplan-select select:hover {
+	border-color: var(--semantic-color-border-primary);
+}
+
+.uplan-select svg {
+	position: absolute;
+	inset-block-start: calc(50% - 8px);
+	inset-inline-end: 0.625rem;
+	color: var(--up-quiet);
+	pointer-events: none;
+}
+
+.uplan-plan p {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 0.75rem;
+	color: var(--semantic-color-text-on-secondary-fill);
+	font-size: 0.8125rem;
+}
+
+/* Live limits */
+
+.uplan-limits {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.uplan :is(.uplan-limits, .uplan-daily) h3 {
+	font-size: 0.9375rem;
+}
+
+.uplan-quota {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+
+.uplan-quota h4 small {
+	margin-inline-start: 0.375rem;
+	color: var(--up-quiet);
+	font-size: 0.8125rem;
+	font-weight: 400;
+}
+
+.uplan-quota header em {
+	font-style: normal;
+	margin-inline-start: auto;
+	color: var(--up-quiet);
+	font-size: 0.75rem;
+	white-space: nowrap;
+}
+
+.uplan-meter > div:first-child {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.uplan-meter > div:first-child span {
+	color: var(--semantic-color-text-on-secondary-fill);
+}
+
+.uplan-meter b {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.uplan-meter b small {
+	color: var(--up-quiet);
+	font-size: 0.75rem;
+	font-weight: 400;
+}
+
+.uplan-meter-bar {
+	position: relative;
+	block-size: 0.5rem;
+	margin-block: 0.375rem 0.4375rem;
+	border-radius: 1rem;
+	background: var(--semantic-color-background-fill-secondary-active);
+}
+
+.uplan-meter-bar i {
+	display: block;
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--up-level, var(--up-own, var(--up-quiet)));
+}
+
+.uplan-meter-bar em {
+	position: absolute;
+	inset-block: -3px;
+	inline-size: 2px;
+	margin-inline-start: -1px;
+	border-radius: 1px;
+	background: var(--semantic-color-text-primary);
+	box-shadow: 0 0 0 1.5px var(--up-card);
+}
+
+.uplan-meter[data-level="warn"] {
+	--up-level: var(--up-warn);
+}
+
+.uplan-meter[data-level="critical"] {
+	--up-level: var(--up-bad);
+}
+
+.uplan-meter[data-level]:not([data-level="normal"]) b {
+	color: var(--up-level);
+}
+
+.uplan-meter p {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 0.75rem;
+	color: var(--up-quiet);
+	font-size: 0.75rem;
+}
+
+.uplan-meter [data-pace="lasts"] {
+	color: var(--up-won);
+}
+
+.uplan-meter [data-pace="short"] {
+	color: var(--up-warn);
+}
+
+.uplan-balance {
+	color: var(--up-quiet);
+}
+
+.uplan-balance b {
+	color: var(--semantic-color-text-primary);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+.uplan-balance span {
+	margin-inline-start: 0.5rem;
+}
+
+.uplan-quota summary {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-block-size: 1.75rem;
+	color: var(--up-quiet);
+	font-size: 0.75rem;
+	list-style: none;
+	cursor: pointer;
+}
+
+.uplan-quota summary::-webkit-details-marker {
+	display: none;
+}
+
+.uplan-quota details {
+	margin-block: auto -0.375rem;
+}
+
+.uplan-quota details .uplan-meter {
+	margin-block: 0.5rem;
+}
+
+.uplan-alert {
+	display: grid;
+	gap: 0.125rem 0.75rem;
+	padding: 0.625rem 0.75rem;
+	border-radius: 0.625rem;
+	background: color-mix(in oklab, var(--up-bad) 12%, transparent);
+	font-size: 0.8125rem;
+}
+
+.uplan-alert b {
+	color: var(--up-bad);
+	font-weight: 600;
+}
+
+.uplan-alert a {
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.uplan-rest {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.25rem 1rem;
+	align-items: baseline;
+	padding: 0.625rem 1rem;
+	border: 1px solid var(--up-line);
+	border-radius: 0.875rem;
+}
+
+.uplan-rest > b {
+	font-weight: 600;
+}
+
+.uplan-rest > .uplan-balance b {
+	font-size: inherit;
+}
+
+.uplan-rest > :is(.uplan-meter, .uplan-alert) {
+	grid-column: 1 / -1;
+}
+
+/* Cost per day and provider */
+
+.uplan-costs {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+}
+
+.uplan-total strong {
+	display: block;
+	font-size: 2.25rem;
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	margin-block-end: 0.5rem;
+}
+
+.uplan :is(.uplan-total p, .uplan-families p, .uplan-how) {
+	color: var(--up-quiet);
+	font-size: 0.8125rem;
+}
+
+.uplan-daily > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-block-end: 0.5rem;
+}
+
+.uplan-daily > header button {
+	min-block-size: 2.25rem;
+	margin-inline-end: -0.5rem;
+	padding-inline: 0.5rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background: none;
+	color: var(--up-quiet);
+}
+
+.uplan-daily > header button:hover {
+	color: var(--semantic-color-text-primary);
+}
+
+.uplan-chart {
+	position: relative;
+	block-size: 15rem;
+}
+
+.uplan-chart svg {
+	position: absolute;
+	inset: 0;
+	touch-action: pan-y;
+}
+
+.uplan-grid {
+	stroke: var(--up-line);
+}
+
+.uplan-since {
+	stroke: var(--semantic-color-border-primary);
+	stroke-dasharray: 3 4;
+}
+
+.uplan-tick {
+	fill: var(--up-quiet);
+	font-size: 0.75rem;
+}
+
+.uplan-hover {
+	fill: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.uplan-tip {
+	position: absolute;
+	inset-block-start: 0;
+	inline-size: 184px;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--up-line);
+	border-radius: 0.625rem;
+	background: var(--ruddir-raised, var(--semantic-color-background-canvas));
+	box-shadow: var(--semantic-shadow-popup);
+	font-size: 0.8125rem;
+	pointer-events: none;
+}
+
+.uplan-tip > * {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.uplan-tip > * > span {
+	margin-inline-start: auto;
+}
+
+.uplan-table {
+	max-block-size: 24rem;
+	overflow: auto;
+	overscroll-behavior-inline: contain;
+}
+
+.uplan-table table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-size: 0.8125rem;
+}
+
+.uplan-table :is(th, td) {
+	padding: 0.5rem 0.625rem;
+	border-block-end: 1px solid var(--up-line);
+	text-align: end;
+	white-space: nowrap;
+}
+
+.uplan-table :is(th:first-child, td:first-child) {
+	position: sticky;
+	inset-inline-start: 0;
+	padding-inline-start: 0;
+	background: var(--up-card);
+	text-align: start;
+}
+
+.uplan-table th {
+	font-weight: 500;
+}
+
+.uplan-table thead th {
+	color: var(--up-quiet);
+}
+
+.uplan-families {
+	display: grid;
+	gap: 1.125rem;
+	list-style: none;
+}
+
+.uplan-families li {
+	display: grid;
+	grid-template-columns: auto auto 1fr auto;
+	gap: 0.25rem 0.5rem;
+	align-items: center;
+}
+
+.uplan-families li > b {
+	font-weight: 600;
+}
+
+.uplan-families li > b:last-of-type {
+	grid-column: 4;
+}
+
+.uplan-families p {
+	grid-column: 1 / -1;
+}
+
+/* Two columns: a phone turned sideways, an ordinary split pane. */
+@container uplan (inline-size >= 34rem) {
+	.uplan-plans,
+	.uplan-quotas {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.uplan-row {
+		grid-template-columns: 5rem minmax(0, 1fr) 5.75rem;
+	}
+
+	.uplan-track {
+		grid-column: auto;
+		grid-row: auto;
+		block-size: 2.5rem;
+	}
+}
+
+@container uplan (inline-size >= 46rem) {
+	.uplan-inner {
+		padding-inline: 2rem;
+	}
+
+	.uplan-hero {
+		padding: 2rem 2.25rem 2.25rem;
+	}
+
+	.uplan-fold {
+		inset-block-start: 1.25rem;
+		inset-inline-end: 1.25rem;
+	}
+
+	.uplan-headline {
+		grid-template-columns: 1fr auto;
+		align-items: end;
+	}
+
+	.uplan-headline strong {
+		font-size: clamp(3.5rem, 9.5cqi, 6rem);
+	}
+
+	.uplan-headline p {
+		font-size: 1.0625rem;
+	}
+
+	.uplan-stats {
+		grid-template-columns: auto auto;
+		gap: 0.75rem 2rem;
+	}
+
+	/* Clear of the fold button in the corner. */
+	.uplan-stats [data-stat="value"] {
+		grid-column: 1 / -1;
+		padding-block-start: 1.5rem;
+		text-align: end;
+	}
+
+	.uplan-stats [data-stat="value"] dd {
+		font-size: clamp(2rem, 5.5cqi, 3.75rem);
+		line-height: 1.1;
+		letter-spacing: -0.04em;
+	}
+
+	.uplan-stats > div:last-child {
+		text-align: end;
+	}
+
+	.uplan-compare {
+		margin-block: 2rem;
+	}
+
+	.uplan-costs {
+		grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+		grid-template-rows: auto 1fr auto;
+		gap: 1.75rem 3rem;
+	}
+
+	.uplan-daily {
+		grid-column: 2;
+		grid-row: 1 / 3;
+	}
+
+	.uplan-how {
+		grid-column: 1 / -1;
+	}
+
+	.uplan-chart {
+		block-size: 21rem;
+	}
+}
+
+@container uplan (inline-size >= 64rem) {
+	.uplan-plans,
+	.uplan-quotas {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.uplan-plan {
+		padding-inline: 0.75rem;
+	}
+
+	.uplan-select select {
+		padding-inline: 0.5rem 1.5rem;
+		font-size: 0.8125rem;
+		letter-spacing: -0.015em;
+	}
+
+	.uplan-select svg {
+		inset-inline-end: 0.375rem;
+	}
+}
+
+/* Fingers: 44px targets, and 16px in the picker, below which iOS zooms the page. */
+@media (pointer: coarse), (width < 48rem) {
+	.uplan-switch button,
+	.uplan-daily > header button,
+	.uplan-alert a,
+	.uplan-quota summary {
+		min-block-size: 2.75rem;
+	}
+
+	.uplan-switch {
+		padding: 0 3px;
+	}
+
+	.uplan-switch button[aria-pressed="true"] {
+		background-clip: padding-box;
+		border-block: 3px solid transparent;
+	}
+
+	.uplan-icon {
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+	}
+
+	.uplan-select select {
+		min-block-size: 2.75rem;
+		font-size: 1rem;
+	}
+}

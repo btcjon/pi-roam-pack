@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.studio",
+	"version": "0.1.0",
+	"title": "Studio",
+	"requires": [],
+	"description": "Make, edit and organise images, video and speech: a composer, a searchable gallery, a mask editor, jobs with their cost, and tools for your agents."
+}

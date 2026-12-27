@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.voice",
+	"version": "0.2.0",
+	"title": "Live Voice",
+	"description": "Real-time voice calls over the composer, using OpenAI GPT Realtime WebRTC with server-side SDP exchange, owner-only auth, and session delegation.",
+	"icon": "forum",
+	"requires": ["pi.sessions"]
+}

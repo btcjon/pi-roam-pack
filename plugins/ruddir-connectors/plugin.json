@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.connectors",
+	"version": "0.1.0",
+	"title": "External Bots",
+	"description": "Grok Bot, Meta Muse, Dot, Duet and External Hermes through bridge.example.com: send them tasks and mirror their signed replies into a session without starting an agent turn.",
+	"icon": "public",
+	"requires": ["pi.sessions"]
+}

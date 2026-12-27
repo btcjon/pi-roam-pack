@@ -1,0 +1,491 @@
+/* The deck of waiting requests, inside the stage of `workspace.module.css`, whose colours and `--touch` it uses. */
+
+.deck {
+	position: relative;
+	z-index: 5;
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	max-block-size: 58%;
+	inline-size: 100%;
+	max-inline-size: 860px;
+	margin-inline: auto;
+	padding: 0 16px 6px;
+	box-sizing: border-box;
+}
+
+:global([data-size="phone"]) > .deck {
+	max-block-size: 66%;
+	padding: 0 6px 8px;
+}
+
+.deck[hidden],
+.pile[hidden],
+.deck .card[hidden] {
+	display: none;
+}
+
+.bar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-block-size: 36px;
+}
+
+.deck[data-tucked] .bar {
+	border-radius: 10px;
+	background: var(--amber-fill);
+}
+
+.bar .tuck {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-block-size: 36px;
+	padding: 0 10px;
+	border-radius: 10px;
+	color: var(--amber);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* A thumb gets 44px of the 36px strip. */
+.bar .tuck::after {
+	position: absolute;
+	inset: -4px 0;
+	content: "";
+}
+
+.deck[data-tucked] .tuck {
+	flex: 1;
+}
+
+.deck[data-tucked] .tuck svg {
+	margin-inline-start: auto;
+}
+
+.deck:not([data-tucked]) .tuck:hover {
+	background: var(--amber-fill);
+}
+
+.tuck i {
+	flex: none;
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--amber);
+}
+
+.count {
+	margin-inline-start: auto;
+	padding-inline-end: 4px;
+	color: var(--dim);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bar .step {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--touch);
+	block-size: var(--touch);
+	border-radius: 9px;
+	background: var(--fill);
+	color: var(--ink);
+	touch-action: manipulation;
+	user-select: none;
+}
+
+.bar .step:hover {
+	background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.bar .step:active {
+	background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.bar .step svg {
+	inline-size: 20px;
+	block-size: 20px;
+	pointer-events: none;
+}
+
+/* The edges of the cards behind: one, or two for any more. */
+.pile {
+	position: relative;
+	flex: 0 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	touch-action: pan-y;
+}
+
+.pile[data-behind="1"] {
+	padding-block-end: 6px;
+}
+
+.pile[data-behind="2"] {
+	padding-block-end: 10px;
+}
+
+.pile[data-behind="1"]::before,
+.pile[data-behind="2"]::before,
+.pile[data-behind="2"]::after {
+	position: absolute;
+	inset: auto 12px 5px;
+	block-size: 30px;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--ink) 4%, var(--ground));
+	box-shadow: 0 0 0 1px var(--hair);
+	content: "";
+}
+
+.pile[data-behind="1"]::before {
+	inset-block-end: 0;
+}
+
+.pile[data-behind="2"]::after {
+	z-index: -1;
+	inset: auto 24px 0;
+}
+
+.deck .card {
+	position: relative;
+	z-index: 1;
+	flex: 0 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	overflow: hidden auto;
+	border-radius: 14px;
+	background: var(--card);
+	box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -18px rgb(0 0 0 / 55%);
+	outline: none;
+	overscroll-behavior: contain;
+	animation: on 170ms ease-out;
+	transition: transform 170ms ease;
+}
+
+.card[data-way="-1"] {
+	animation-name: back;
+}
+
+.card[data-dragged] {
+	animation: none;
+	transition: none;
+	user-select: none;
+}
+
+.deck .card:focus-visible {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-ring);
+}
+
+@keyframes on {
+	from {
+		opacity: 0.3;
+		transform: translateX(28px);
+	}
+}
+
+@keyframes back {
+	from {
+		opacity: 0.3;
+		transform: translateX(-28px);
+	}
+}
+
+.head {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+	min-block-size: 30px;
+	padding: 2px 8px 0 14px;
+	color: var(--dim);
+	font-size: 13px;
+	cursor: grab;
+	user-select: none;
+}
+
+.head svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.from {
+	min-inline-size: 0;
+	padding-block: 6px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.from:hover {
+	color: var(--ink) !important;
+	text-decoration: underline !important;
+}
+
+:global([data-size="phone"]) .from {
+	padding-block: 13px;
+}
+
+.space {
+	flex: 1;
+}
+
+.head .node {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-inline-size: 0;
+	max-inline-size: 55%;
+	min-block-size: 28px;
+	padding: 0 10px;
+	border-radius: 99px;
+	background: var(--blue-fill);
+	color: var(--blue);
+}
+
+:global([data-size="phone"]) .head .node {
+	min-block-size: 44px;
+	border-block: 6px solid transparent;
+	background-clip: padding-box;
+}
+
+.head .node:hover {
+	background-color: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+
+.node span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-inline-size: 0;
+	padding: 0 14px 7px;
+	overflow-wrap: anywhere;
+}
+
+/* ------------------------------ A request, small ------------------------------
+ * The forms are other plugins', drawn as they are in a chat and in Needs Me. Only in here are they made small, by their
+ * tags and data attributes, as their class names aren't known. */
+
+.sheet {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-inline-size: 0;
+}
+
+.sheet header > * {
+	gap: 4px;
+}
+
+.sheet header h2 {
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* A Rule 2 card's pills stand before its words where there is room. */
+.sheet h2 > span {
+	flex-flow: row wrap;
+	gap: 3px 8px;
+}
+
+.sheet h2 > span > span:last-child {
+	flex: 1 1 10rem;
+	min-inline-size: 0;
+}
+
+.body:not([data-whole]) :is(h2:not(:has(> span)), h2 > span > span:last-child, header p:not(h2 *)) {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.body.body:not([data-whole]) header p:not(h2 *) {
+	-webkit-line-clamp: 1;
+}
+
+.body:not([data-whole]) [data-compact] > p:not([role]) {
+	display: none;
+}
+
+.sheet header p {
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.sheet [data-compact] {
+	gap: 6px;
+}
+
+/* The fold of the details. */
+.sheet [data-compact] > div:has(> [aria-expanded]) {
+	border: 0;
+}
+
+.sheet [data-compact] > div > [aria-expanded] {
+	min-block-size: 24px;
+}
+
+/* The note and the answers in one row, in two where it is narrow. */
+.sheet :is([data-ruddir-ask], [data-compact] > div:has(> textarea)) {
+	display: flex;
+	flex-flow: row wrap;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.sheet [data-compact] > div:has(> textarea) > div:not([role="group"]) {
+	display: contents;
+}
+
+.sheet :is([data-ruddir-ask], [data-compact] > div:has(> textarea)) :is(p, ol) {
+	flex: 1 0 100%;
+}
+
+.sheet [data-compact] ol {
+	order: -1;
+	max-block-size: 9rem;
+}
+
+.sheet [data-compact] textarea {
+	flex: 100 1 15rem;
+	inline-size: auto;
+	block-size: auto;
+	min-block-size: 34px;
+	max-block-size: 8rem;
+	field-sizing: content;
+	line-height: 1.4;
+	resize: none;
+}
+
+/* What the keys do is still read out; a missing answer or question is shown. */
+.sheet [data-compact] textarea + p:not([data-missing]) {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.sheet [role="group"]:has(> [data-decision]) {
+	flex: 1 0 11rem;
+	inline-size: auto;
+	padding: 0;
+}
+
+.sheet [data-compact] [data-decision] {
+	min-block-size: 34px;
+}
+
+/* Approve and Decline, then Ask. */
+.sheet [data-compact] div:has(> [data-ruddir-ask-back]) {
+	order: 1;
+	flex: 1 0 auto;
+}
+
+.sheet [data-compact]:not([data-ruddir-ask]) [data-ruddir-ask-back] {
+	flex: 1;
+	margin: 0;
+}
+
+.sheet [data-compact] :is([data-ruddir-ask-back], [data-ruddir-decline], [data-ruddir-send]) {
+	min-block-size: 34px;
+}
+
+.sheet [data-compact] [data-ruddir-press-again] {
+	order: 2;
+}
+
+.sheet [data-ruddir-ask] > [role="group"] {
+	flex: 1 0 100%;
+	flex-flow: row wrap;
+	order: -2;
+}
+
+.sheet [data-ruddir-ask] > [role="group"] > label {
+	padding: 6px 12px 6px 10px;
+}
+
+.sheet [data-compact] button:is([data-decision], [data-ruddir-ask-back], [data-ruddir-decline], [data-ruddir-send]) {
+	text-align: center;
+}
+
+.head .whole {
+	flex: none;
+	min-block-size: 28px;
+	padding: 0 6px;
+	color: var(--dim);
+	font-size: 12.5px;
+}
+
+:global([data-size="phone"]) .head .whole {
+	min-block-size: 44px;
+}
+
+.head .whole:hover {
+	color: var(--ink);
+}
+
+/* The forms' own fields and buttons, for a thumb. Smaller letters make an iPhone zoom in. */
+:global([data-size="phone"]) .body :is(button, label:has(input)) {
+	min-block-size: 44px;
+}
+
+:global([data-size="phone"]) .sheet [data-compact] :is(button, label:has(input)) {
+	min-block-size: 44px;
+}
+
+:global([data-size="phone"]) .body textarea {
+	font-size: 16px;
+}
+
+:global([data-size="phone"]) .sheet [data-compact] textarea {
+	min-block-size: 40px;
+}
+
+.shut {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 14px;
+	padding: 4px 14px 14px;
+}
+
+.deck .show {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	min-block-size: var(--touch);
+	padding: 0 14px;
+	border-radius: 9px;
+	background: var(--fill-more);
+	font-weight: 500;
+}
+
+.quiet {
+	padding-inline: 14px;
+	color: var(--dim);
+	font-size: 13px;
+}
+
+.body .quiet {
+	padding: 0;
+}

@@ -1,0 +1,528 @@
+/* ruddir-composer-qol: compact token-aware styles for desktop + iPhone widths. */
+
+/* When our live cache meter pill has data, hide the duplicate built-in CH % figure
+   purely via CSS (zero JS DOM mutation). */
+[data-composer-footer]:has([data-qol-cache-active]) [data-figure="cache"] {
+	display: none;
+}
+
+.qol-cache-pill,
+.qol-stash-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 7px;
+	border: 1px solid var(--semantic-color-border-subtle, color-mix(in srgb, currentColor 18%, transparent));
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: var(--semantic-color-background-fill-ghost-neutral, transparent);
+	color: var(--semantic-color-text-secondary, inherit);
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	font-size: 11px;
+	line-height: 1.35;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+	.qol-cache-pill:hover,
+	.qol-stash-pill:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover, color-mix(in srgb, currentColor 8%, transparent));
+		color: var(--semantic-color-text-primary, inherit);
+	}
+}
+
+.qol-cache-pill:focus-visible,
+.qol-stash-pill:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring, currentColor);
+	outline-offset: 1px;
+}
+
+.qol-cache-uncached {
+	opacity: 0.72;
+	font-size: 10.5px;
+}
+
+.qol-cache-bolt {
+	font-size: 10px;
+	opacity: 0.9;
+}
+
+.qol-cache-cached {
+	font-weight: 500;
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.qol-cache-rate {
+	margin-inline-start: 2px;
+	padding-inline-start: 4px;
+	border-inline-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	font-weight: 600;
+}
+
+/* Mobile / narrow composer parity: keep a compact cache hit % pill visible! */
+@container (inline-size <= 40rem) {
+	.qol-cache-desktop-only {
+		display: none;
+	}
+	.qol-cache-rate {
+		margin-inline-start: 0;
+		padding-inline-start: 0;
+		border-inline-start: none;
+	}
+	.qol-stash-preview {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.qol-cache-desktop-only {
+		display: none;
+	}
+	.qol-cache-rate {
+		margin-inline-start: 0;
+		padding-inline-start: 0;
+		border-inline-start: none;
+	}
+	.qol-stash-preview {
+		display: none;
+	}
+}
+
+/* Popover card for cache breakdown (Session + Last turn). */
+.qol-cache-popover {
+	min-width: 240px;
+	max-width: 300px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	font-variant-numeric: tabular-nums;
+}
+
+.qol-cache-tabs {
+	display: inline-flex;
+	gap: 4px;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	padding-bottom: 6px;
+}
+
+.qol-cache-tab {
+	padding: 2px 8px;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.qol-cache-tab[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active, color-mix(in srgb, currentColor 12%, transparent));
+	color: var(--semantic-color-text-primary, inherit);
+	font-weight: 600;
+}
+
+.qol-cache-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.qol-cache-title {
+	font-size: 12px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.qol-cache-big {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.qol-cache-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	font-size: 12px;
+}
+
+.qol-cache-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.qol-cache-row dt {
+	color: var(--semantic-color-text-secondary, inherit);
+}
+
+.qol-cache-row dd {
+	margin: 0;
+	font-weight: 500;
+}
+
+/* Draft stash pill states */
+.qol-stash-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.qol-stash-pill[data-qol-stash-state="saved"] {
+	color: var(--semantic-color-text-primary, inherit);
+	border-color: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 50%, transparent);
+	background: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 12%, transparent);
+}
+
+.qol-stash-preview {
+	max-width: 110px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	opacity: 0.78;
+}
+
+.qol-stash-clear {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font-size: 12px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.qol-stash-clear:hover {
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. In-chat Search & Bookmarks (desktop + iPhone parity)                    */
+/* -------------------------------------------------------------------------- */
+
+.qol-search-wrap {
+	display: inline-flex;
+	align-items: center;
+}
+
+.qol-search-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px;
+	min-height: 22px;
+	border: 1px solid var(--semantic-color-border-subtle, color-mix(in srgb, currentColor 18%, transparent));
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: var(--semantic-color-background-fill-ghost-neutral, transparent);
+	color: var(--semantic-color-text-secondary, inherit);
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	font-size: 11px;
+	line-height: 1.35;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+	.qol-search-pill:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover, color-mix(in srgb, currentColor 8%, transparent));
+		color: var(--semantic-color-text-primary, inherit);
+	}
+}
+
+.qol-search-pill:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring, currentColor);
+	outline-offset: 1px;
+}
+
+.qol-search-icon {
+	flex: 0 0 auto;
+	opacity: 0.85;
+}
+
+.qol-search-bm-count {
+	font-weight: 600;
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.qol-search-popover {
+	width: min(360px, calc(100vw - 24px));
+	max-width: 100%;
+	max-height: min(440px, 60vh);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box;
+	font-variant-numeric: tabular-nums;
+}
+
+.qol-search-tabs {
+	display: inline-flex;
+	gap: 4px;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	padding-bottom: 6px;
+}
+
+.qol-search-tab {
+	padding: 3px 10px;
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.qol-search-tab[aria-selected="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active, color-mix(in srgb, currentColor 12%, transparent));
+	color: var(--semantic-color-text-primary, inherit);
+	font-weight: 600;
+}
+
+.qol-search-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 0;
+}
+
+.qol-search-bar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.qol-search-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--semantic-color-border-subtle, color-mix(in srgb, currentColor 20%, transparent));
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: var(--semantic-color-background-fill-input, transparent);
+	color: var(--semantic-color-text-primary, inherit);
+	font: inherit;
+	font-size: 12.5px;
+}
+
+.qol-search-input:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring, currentColor);
+	outline-offset: -1px;
+}
+
+.qol-search-counter {
+	flex: 0 0 auto;
+	font-size: 11px;
+	color: var(--semantic-color-text-secondary, inherit);
+	padding: 0 4px;
+	white-space: nowrap;
+}
+
+.qol-search-step {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--semantic-color-border-subtle, color-mix(in srgb, currentColor 18%, transparent));
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.qol-search-step:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+@media (hover: hover) {
+	.qol-search-step:not(:disabled):hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover, color-mix(in srgb, currentColor 8%, transparent));
+		color: var(--semantic-color-text-primary, inherit);
+	}
+}
+
+.qol-search-list {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	max-height: min(320px, 46vh);
+	padding-inline-end: 2px;
+}
+
+.qol-search-hint {
+	font-size: 11px;
+	color: var(--semantic-color-text-secondary, inherit);
+	padding: 2px 4px;
+}
+
+.qol-search-empty {
+	margin: 8px 4px;
+	font-size: 12px;
+	color: var(--semantic-color-text-secondary, inherit);
+	line-height: 1.4;
+}
+
+.qol-search-item {
+	display: flex;
+	align-items: stretch;
+	gap: 4px;
+	border: 1px solid transparent;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.qol-search-item[data-active] {
+	border-color: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 55%, transparent);
+	background: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 10%, transparent);
+}
+
+@media (hover: hover) {
+	.qol-search-item:not([data-active]):hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover, color-mix(in srgb, currentColor 6%, transparent));
+	}
+}
+
+.qol-search-item-jump {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px 8px;
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-primary, inherit);
+	text-align: start;
+	font: inherit;
+	cursor: pointer;
+}
+
+.qol-search-item-jump:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.qol-search-item-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: var(--semantic-color-text-secondary, inherit);
+}
+
+.qol-search-unloaded {
+	margin-inline-start: auto;
+	font-weight: 500;
+	opacity: 0.8;
+}
+
+.qol-search-item-snippet {
+	font-size: 12px;
+	line-height: 1.35;
+	color: var(--semantic-color-text-primary, inherit);
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow-wrap: anywhere;
+}
+
+.qol-search-mark {
+	background: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 28%, transparent);
+	color: inherit;
+	border-radius: 2px;
+	padding: 0 1px;
+}
+
+.qol-search-star {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	min-height: 30px;
+	padding: 0;
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.qol-search-star[data-starred] {
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+@media (hover: hover) {
+	.qol-search-star:hover {
+		background: color-mix(in srgb, currentColor 10%, transparent);
+	}
+}
+
+/* Temporary jump highlight on the target transcript row */
+@keyframes qol-jump-pulse {
+	0% {
+		outline: 2px solid color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 80%, transparent);
+		background-color: color-mix(in srgb, var(--semantic-color-background-fill-primary, #3b82f6) 14%, transparent);
+	}
+	100% {
+		outline: 2px solid transparent;
+		background-color: transparent;
+	}
+}
+
+[data-scroll-anchor][data-qol-jump-highlight] {
+	border-radius: var(--semantic-dimension-radius-small, 8px);
+	outline-offset: 2px;
+	animation: qol-jump-pulse 1600ms ease-out forwards;
+}
+
+@media (max-width: 640px) {
+	.qol-search-popover {
+		width: calc(100vw - 20px);
+		max-height: 62vh;
+	}
+	.qol-search-input {
+		height: 34px;
+		font-size: 16px;
+	}
+	.qol-search-step {
+		width: 34px;
+		height: 34px;
+	}
+	.qol-search-item-jump {
+		padding: 8px;
+	}
+	.qol-search-star {
+		width: 36px;
+		min-height: 36px;
+	}
+	.qol-search-bm-count {
+		display: none;
+	}
+}

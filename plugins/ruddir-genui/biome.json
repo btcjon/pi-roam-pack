@@ -1,0 +1,19 @@
+{
+	"root": true,
+	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
+	"files": { "includes": ["**", "!node_modules"] },
+	"overrides": [
+		{
+			"includes": ["web/*.tsx"],
+			"linter": { "rules": { "suspicious": { "noArrayIndexKey": "off" } } }
+		},
+		{
+			"includes": ["web/table.tsx"],
+			"linter": { "rules": { "a11y": { "useSemanticElements": "off", "noRedundantRoles": "off" } } }
+		},
+		{
+			"includes": ["web/ui.module.css"],
+			"linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+		}
+	]
+}

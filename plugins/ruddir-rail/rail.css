@@ -1,0 +1,355 @@
+/* The Ruddir rail: 48px at the window's left edge, the page beside it. Tints of the text color, so dark and light both
+ * work, as ruddir-work's. The page moves over by `:has()` alone: no observer, and nothing left behind when the rail goes. */
+
+:root {
+	--ruddir-rail-width: 48px;
+}
+
+.ruddir-rail,
+.ruddir-rail-dock {
+	--rail-hover: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--rail-active: color-mix(in srgb, var(--semantic-color-text-primary) 11%, transparent);
+	--rail-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+}
+
+.ruddir-rail {
+	position: fixed;
+	inset-block: 0;
+	inset-inline-start: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	inline-size: var(--ruddir-rail-width);
+	/* Below a desktop app's window buttons (the host bridge's titlebar area) and a device's notch; 8px in a browser. */
+	padding-block-start: calc(
+		8px + max(
+			var(--safe-area-inset-top, env(safe-area-inset-top, 0px)),
+			calc(var(--titlebar-area-y, 0px) + var(--titlebar-area-height, 0px))
+		)
+	);
+	padding-block-end: calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+	border-inline-end: 1px solid var(--rail-hairline);
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-font-family-ui);
+}
+
+/* The rail gives way on a phone, on whole-page views (no chrome around them) and in print. */
+@media (width < 48rem) {
+	.ruddir-rail {
+		display: none;
+	}
+}
+
+@media print {
+	.ruddir-rail {
+		display: none;
+	}
+}
+
+#root:has([data-frame][data-area="page"]) .ruddir-rail {
+	display: none;
+}
+
+/* The base wraps the page in box-less scope elements, so the rail is a descendant of the root, never its child. */
+@media screen and (width >= 48rem) {
+	#root:has([data-ruddir-rail]):not(:has([data-frame][data-area="page"])) {
+		padding-inline-start: var(--ruddir-rail-width);
+
+		/* The titlebar area is the window's; the frame measures from its own left edge, now the rail's width further in.
+		 * In a browser the width is absent, which leaves these invalid and the frame on its own fallbacks. */
+		--ruddir-rail-area-x: max(0px, calc(var(--titlebar-area-x, 0px) - var(--ruddir-rail-width)));
+		--ruddir-rail-area-width: calc(
+			var(--titlebar-area-x, 0px) +
+			var(--titlebar-area-width) -
+			max(var(--ruddir-rail-width), var(--titlebar-area-x, 0px))
+		);
+	}
+
+	#root:has([data-ruddir-rail]) [data-frame][data-area="main"] {
+		--titlebar-area-x: var(--ruddir-rail-area-x);
+		--titlebar-area-width: var(--ruddir-rail-area-width);
+	}
+
+	/* The rail's bottom Pi tile replaces the coding sidebar footer's duplicate Pi mark link home. */
+	#root:has([data-ruddir-rail]):not(:has([data-frame][data-area="page"])) [data-coding-rail-foot] [data-coding-pi-mark] {
+		display: none;
+	}
+}
+
+.ruddir-rail-group {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	inline-size: 100%;
+}
+
+/* In a short window the middle scrolls; the rest stays. */
+.ruddir-rail-primary {
+	flex: 1 1 0;
+	min-block-size: 0;
+	overflow: hidden auto;
+	scrollbar-width: none;
+	padding-block: 2px;
+}
+
+.ruddir-rail-primary > * {
+	flex: none;
+}
+
+.ruddir-rail-divider {
+	flex: none;
+	inline-size: 24px;
+	block-size: 1px;
+	background: var(--rail-hairline);
+}
+
+.ruddir-rail-button {
+	position: relative;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: 34px;
+	block-size: 34px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.ruddir-rail-button > svg {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+.ruddir-rail-button:hover,
+.ruddir-rail-button[aria-expanded="true"] {
+	background: var(--rail-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.ruddir-rail-button[aria-current] {
+	background: var(--rail-active);
+	color: var(--semantic-color-text-primary);
+}
+
+.ruddir-rail-button:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+/* The server switcher: a tile, as Ruddir 2.0's, under the last hairline. */
+.ruddir-rail-server {
+	flex: none;
+	inline-size: 36px;
+	block-size: 36px;
+	border-radius: 10px;
+	background: var(--rail-hover);
+}
+
+.ruddir-rail-server:hover,
+.ruddir-rail-server[aria-expanded="true"] {
+	background: var(--rail-active);
+}
+
+.ruddir-rail-server-dot {
+	position: absolute;
+	inset-block-end: 3px;
+	inset-inline-end: 3px;
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-warning);
+	box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
+}
+
+.ruddir-rail-server-dot[data-connected] {
+	background: var(--semantic-color-icon-positive);
+}
+
+.ruddir-rail-server-menu {
+	min-inline-size: 224px;
+}
+
+.ruddir-rail-badge {
+	position: absolute;
+	inset-block-start: 1px;
+	inset-inline-end: 0;
+	box-sizing: border-box;
+	min-inline-size: 14px;
+	block-size: 14px;
+	padding-inline: 3px;
+	border-radius: 7px;
+	background: var(--semantic-color-text-information);
+	color: var(--semantic-color-background-canvas);
+	font-size: 9px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 14px;
+	text-align: center;
+}
+
+.ruddir-rail-ring {
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: 30px;
+	block-size: 30px;
+}
+
+.ruddir-rail-ring[data-stale] {
+	opacity: 0.55;
+}
+
+.ruddir-rail-ring > .ruddir-rail-ring-dial {
+	position: absolute;
+	inset: 0;
+	inline-size: 30px;
+	block-size: 30px;
+	overflow: visible;
+	fill: none;
+	stroke-width: 2;
+	transform: rotate(-90deg);
+}
+
+.ruddir-rail-ring-track {
+	stroke: color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
+}
+
+.ruddir-rail-ring-track[data-dashed] {
+	stroke: color-mix(in srgb, var(--semantic-color-text-primary) 24%, transparent);
+	stroke-dasharray: 5 5;
+}
+
+/* A cool slate blue, softened into the canvas so the rings stay understated on dark and light. */
+.ruddir-rail-ring-arc {
+	stroke: color-mix(in srgb, oklch(64% 0.065 250) 55%, var(--semantic-color-background-canvas));
+	stroke-linecap: round;
+	transition: stroke-dasharray 120ms ease, stroke 120ms ease;
+}
+
+[data-level="warn"] > .ruddir-rail-ring-arc {
+	stroke: var(--semantic-color-icon-warning);
+}
+
+[data-level="critical"] > .ruddir-rail-ring-arc {
+	stroke: var(--semantic-color-icon-negative);
+}
+
+/* The pace tick, cut out of its circle so that it shows on an arc of its own color too. */
+.ruddir-rail-ring-tick-gap {
+	stroke: var(--semantic-color-background-canvas);
+	stroke-width: 3.75;
+}
+
+.ruddir-rail-ring-tick {
+	stroke: var(--semantic-color-icon-positive);
+	stroke-width: 1.75;
+}
+
+[data-pace="deficit"] > .ruddir-rail-ring-tick {
+	stroke: var(--semantic-color-icon-negative);
+}
+
+.ruddir-rail-ring-icon {
+	display: grid;
+	place-items: center;
+}
+
+.ruddir-rail-ring-icon > svg {
+	inline-size: 11px;
+	block-size: 11px;
+}
+
+.ruddir-rail-tip {
+	white-space: pre-line;
+}
+
+/* The phone's strip, a section of the coding drawer's list: the links in one row, the rings and their numbers in another.
+ * It reaches the drawer's edges over the list's inset, and the links share its width whatever it is: seven are 38px wide
+ * each in the 272px drawer of a 320px screen, 45px from 376px on, and 44px tall. */
+.ruddir-rail-dock {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 0;
+	margin-inline: calc(-1 * var(--rail-inset, 0px));
+	padding: 4px 2px;
+	border-block: 1px solid var(--rail-hairline);
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-font-family-ui);
+}
+
+.ruddir-rail-dock > .ruddir-rail-group {
+	flex: none;
+	flex-direction: row;
+	gap: 0;
+	padding: 0;
+	overflow: visible;
+}
+
+.ruddir-rail-dock .ruddir-rail-button {
+	flex: 1 1 0;
+	inline-size: auto;
+	min-inline-size: 0;
+	block-size: 44px;
+	touch-action: manipulation;
+}
+
+.ruddir-rail-dock .ruddir-rail-button > svg {
+	inline-size: 20px;
+	block-size: 20px;
+}
+
+/* On the icon's corner, not the wider button's. */
+.ruddir-rail-dock .ruddir-rail-badge {
+	inset-block-start: 6px;
+	inset-inline: calc(50% + 2px) auto;
+	background: var(--semantic-color-icon-negative);
+}
+
+/* A ring's button is as wide as its numbers need, the rest shared. */
+.ruddir-rail-dock .ruddir-rail-button:has(> .ruddir-rail-captions) {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+}
+
+.ruddir-rail-dock .ruddir-rail-ring {
+	flex: none;
+}
+
+.ruddir-rail-captions {
+	display: grid;
+	min-inline-size: 0;
+	font-family: var(--semantic-font-family-ui);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	line-height: 14px;
+	text-align: start;
+}
+
+.ruddir-rail-captions > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ruddir-rail-button,
+	.ruddir-rail-ring-arc {
+		transition: none;
+	}
+}

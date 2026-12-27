@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.approvals",
+	"version": "0.2.0",
+	"title": "Rule 2 Approvals",
+	"description": "Holds the messages, posts, invites and payments of agents that Pi recognises until Owner approves that very call. Plus Rule 2 cards and an audit log.",
+	"icon": "lock"
+}

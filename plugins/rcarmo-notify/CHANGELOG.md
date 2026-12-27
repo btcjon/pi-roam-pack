@@ -1,0 +1,37 @@
+# Changelog
+
+## [Unreleased]
+
+- Tells Owner's phone (Pushover) once when an approval or question has waited a minute in his Inbox on `big`: no contents, names or commands, only "Something needs you." for private places. Reads `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` from Pi's Secrets (fnox), else `~/.config/rig/secrets/pushover.env`, and the watchdog's quiet hours; at most one message in five minutes (`attention.ts`).
+
+## [0.4.1] - 2026-12-24
+
+- Added `rcarmo__notify__pane__close` so agents can close the **Notify** pane in the current session.
+
+## [0.4.0] - 2026-12-24
+
+- Added an optional **Notification summarizer** in **Your preferences → Notify** (`rcarmo.notify.summarizer`, defaulting to **off**) with Pi Roam's native provider/model picker (`ModelPicker`) and an editable synthesis prompt (`DEFAULT_NOTIFY_SUMMARIZER_PROMPT` + **Reset default prompt**).
+- Tracked summarizer token and cost spend per provider/model in `notify_summarizer_usage` (surfaced in Preferences, `rcarmo__notify__status`, and per-delivery viewer badges) and forwarded cumulative counters into `rcarmo.usage` (`SessionUsageFeed`) so summarizer spend appears in **Usage** and **Telemetry** charts.
+- Skipped LLM synthesis whenever triggers are disabled, quiet hours suppress an alert, or no outbound channel is configured so zero tokens are wasted.
+
+## [0.3.0] - 2026-12-24
+
+- Added compact Markdown preview with downsized headings (`h4`–`h6`) and a small **Markdown** / **Plaintext** toggle (`rcarmo.notify.log-format`) in the **Notify** viewer pane (`~side/rcarmo.notify.pane`).
+- Capped local notification log retention at **30 days** (`pruneExpired` on startup, dispatch, and status reads) and added **Clear local log** in **Your preferences → Notify**.
+
+## [0.2.0] - 2026-12-24
+
+- Moved all channel credential forms, session trigger toggles, quiet-hour controls (`start`, `end`, `timezone`), and **Send test notification** exclusively into **Your preferences → Notify**, turning the session **Notify** side-pane (`~side/rcarmo.notify.pane`) into a pure read-only notification viewer.
+- Added **Strip Markdown from notifications** (`stripMarkdown`), converting CommonMark and GFM headings, emphasis, links, lists, tables, and code fences into clean plain text while preserving `snake_case` identifiers and literal code spans.
+- Registered `strip-markdown`, `triggers`, and `quiet-hours` in `pi.preferences` (`MyPreferences`) with live synchronization to the server dispatcher mirror.
+
+## [0.1.1] - 2026-12-24
+
+- Separated browser-safe URL policy and quiet-hour helpers (`policy.ts`) from the server SQLite dispatcher so the web bundle contains zero Node built-in imports, and normalized side-part route formatting for `rcarmo__notify__pane__open`.
+
+## [0.1.0] - 2026-12-24
+
+- Added `rcarmo.notify` (#4) delivering Pushover and HMAC-signed HTTPS Web Push / webhook notifications with credentials sealed exclusively in `pi.secrets` (`Secrets.seal` / `Secrets.unseal`).
+- Enforced strict outbound HTTPS destination bounds (rejecting cleartext HTTP, loopback, and private/link-local addresses), per-trigger toggles (`failed`, `needs_you`, `completed`), and quiet-hour suppression (`low` / `normal` suppressed; `high` priority and test deliveries bypass).
+- Exposed `rcarmo__notify__push__send`, `rcarmo__notify__status`, and `rcarmo__notify__pane__open` in Code Mode via a worker-scoped gateway that never exposes secret material.
+- Added **Your preferences -> Notify** and the splittable **Notify** side-pane (`~side/rcarmo.notify.pane`) with **Send test notification** and delivery history.

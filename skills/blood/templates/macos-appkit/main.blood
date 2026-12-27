@@ -1,0 +1,111 @@
+/// Minimal pure-Blood macOS AppKit starter using direct `@objc` + `objc_allocateClassPair`.
+/// Runs offscreen (`NSApplicationActivationPolicyAccessory`, x = -4000, never ordered onscreen)
+/// so automated checks never steal focus or show a window.
+namespace mac_app
+
+@derive(Copy)
+@repr(transparent)
+pub struct Obj { priv raw: u64 }
+
+@derive(Copy)
+@repr(transparent)
+pub struct Sel { priv raw: u64 }
+
+@repr(C) @derive(Copy)
+pub struct Rect { x: f64, y: f64, w: f64, h: f64 }
+
+@repr(C) @derive(Copy)
+priv struct AppState {
+    clicks: u64
+}
+
+priv extern service Kit {
+    fn cls(name: std.ffi.CStr) -> Obj = "objc_getClass";
+    fn sel(name: std.ffi.CStr) -> Sel = "sel_registerName";
+    fn alloc_class(parent: Obj, name: std.ffi.CStr, extra: u64) -> Obj = "objc_allocateClassPair";
+    fn reg_class(c: Obj) = "objc_registerClassPair";
+    fn add_method(c: Obj, s: Sel, imp: u64, types: std.ffi.CStr) -> u8 = "class_addMethod";
+    fn set_assoc(o: Obj, key: Sel, val: u64, policy: u64) = "objc_setAssociatedObject";
+    fn get_assoc(o: Obj, key: Sel) -> u64 = "objc_getAssociatedObject";
+    fn retain(o: Obj) -> Obj = "objc_retain";
+    fn release(o: Obj) = "objc_release";
+    fn pool_push() -> u64 = "objc_autoreleasePoolPush";
+    fn pool_pop(p: u64) = "objc_autoreleasePoolPop";
+    fn calloc_raw(n: u64, sz: u64) -> u64 = "calloc";
+    fn free_raw(p: u64) = "free";
+
+    @c_symbol("mac_app_on_click") fn click_cb() -> std.ffi.CFn<fn(u64, u64, u64) -> ()>;
+
+    @objc("sharedApplication") fn shared_app(c: Obj) -> Obj;
+    @objc("setActivationPolicy:") fn set_policy(app: Obj, policy: i64) -> bool;
+    @objc("alloc") fn alloc(c: Obj) -> Obj;
+    @objc("init") fn init(o: Obj) -> Obj;
+    @objc("new") fn new_obj(c: Obj) -> Obj;
+    @objc("initWithContentRect:styleMask:backing:defer:") fn init_window(o: Obj, move r: Rect, style: u64, backing: u64, defer_flag: bool) -> Obj;
+    @objc("contentView") fn content_view(win: Obj) -> Obj;
+    @objc("initWithFrame:") fn init_frame(o: Obj, move r: Rect) -> Obj;
+    @objc("addSubview:") fn add_subview(parent: Obj, child: Obj);
+    @objc("setTitle:") fn set_title(btn: Obj, s: Obj);
+    @objc("setTarget:") fn set_target(btn: Obj, target: Obj);
+    @objc("setAction:") fn set_action(btn: Obj, s: Sel);
+    @objc("performClick:") fn perform_click(btn: Obj, sender: u64);
+    @objc("stringWithUTF8String:") fn ns_str(c: Obj, s: std.ffi.CStr) -> Obj;
+}
+
+@c_fn("mac_app_on_click")
+pub fn on_click(this: u64, _cmd: u64, _sender: u64) {
+    provide { std.Unsafe, Kit } {
+        let ptr = Kit.get_assoc(Obj { raw: this }, Kit.sel(c"appState"))
+        if ptr != 0 {
+            let p = std.ffi.MutPtr.from_raw<AppState>(ptr)
+            let st = p.read()
+            p.write(AppState { clicks: st.clicks + 1 })
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    provide { std.Unsafe, Kit } {
+        let pool = Kit.pool_push()
+        defer Kit.pool_pop(pool)
+
+        let app = Kit.shared_app(Kit.cls(c"NSApplication"))
+        let _ = Kit.set_policy(app, 1) // NSApplicationActivationPolicyAccessory (offscreen/silent)
+
+        let ctrl_cls = Kit.alloc_class(Kit.cls(c"NSObject"), c"BloodMacController", 0)
+        let _ = Kit.add_method(ctrl_cls, Kit.sel(c"onClick:"), Kit.click_cb().raw(), c"v@:@")
+        Kit.reg_class(ctrl_cls)
+
+        let ctrl = Kit.retain(Kit.new_obj(ctrl_cls))
+        defer Kit.release(ctrl)
+
+        let state_ptr = Kit.calloc_raw(1, 8)
+        defer Kit.free_raw(state_ptr)
+        Kit.set_assoc(ctrl, Kit.sel(c"appState"), state_ptr, 0)
+
+        let win = Kit.init_window(
+            Kit.alloc(Kit.cls(c"NSWindow")),
+            Rect { x: -4000.0, y: 100.0, w: 320.0, h: 180.0 },
+            15, // titled | closable | miniaturizable | resizable
+            2,  // NSBackingStoreBuffered
+            false,
+        )
+        let root = Kit.content_view(win)
+        let btn = Kit.init_frame(Kit.alloc(Kit.cls(c"NSButton")), Rect { x: 20.0, y: 20.0, w: 120.0, h: 32.0 })
+        Kit.set_title(btn, Kit.ns_str(Kit.cls(c"NSString"), c"Ping"))
+        Kit.set_target(btn, ctrl)
+        Kit.set_action(btn, Kit.sel(c"onClick:"))
+        Kit.add_subview(root, btn)
+
+        Kit.perform_click(btn, 0)
+        Kit.perform_click(btn, 0)
+
+        let st = std.ffi.MutPtr.from_raw<AppState>(state_ptr).read()
+        try {
+            std.sys.Stdio.write_out("mac_app ok: clicks=${st.clicks}\n")?
+            if st.clicks == 2 { 0 } else { 1 }
+        } catch {
+            std.sys.IoError { .. } => 1,
+        }
+    }
+}

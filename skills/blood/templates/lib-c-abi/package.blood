@@ -1,0 +1,9 @@
+Package {
+    name: "stats_lib"
+    version: "0.1.0"
+    toolchain: "0.0.24"
+    caps: []
+    ffi: Ffi {
+        symbols: ["stats_lib_*"]
+    }
+}

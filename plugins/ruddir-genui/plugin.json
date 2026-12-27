@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.genui",
+	"version": "0.1.0",
+	"title": "Ruddir GenUI",
+	"description": "Agents answer with live, native-looking UI: tables, stats, choices, forms and charts from A2UI v1.0, OpenUI Lang or dsh-ui, kept on the server and updated in place.",
+	"icon": "view_agenda",
+	"requires": ["pi.harness", "pi.sessions", "pi.transcript"]
+}

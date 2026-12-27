@@ -1,0 +1,910 @@
+/* Aside Browser: obsidian surfaces from --semantic-* tokens and color-mix() hairlines. */
+
+.root {
+	--browser-fill: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--browser-fill-hover: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+	--browser-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+	--browser-accent: var(--semantic-color-text-information);
+
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	block-size: 100%;
+	min-block-size: 0;
+	inline-size: 100%;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 12.5px;
+	line-height: 1.45;
+	container-type: inline-size;
+	--browser-touch: 32px;
+}
+
+/* A finger's size, and no zoom into the fields on an iPhone. */
+@media (pointer: coarse), (max-width: 600px) {
+	.root {
+		--browser-touch: 44px;
+	}
+
+	.root .toolbar {
+		padding: 2px 4px;
+		gap: 0;
+	}
+
+	.root :is(.address input, .search) {
+		font-size: 16px;
+	}
+}
+
+.root :is(button, input) {
+	box-sizing: border-box;
+	margin: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.root button {
+	cursor: pointer;
+}
+
+.root button:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+
+.root button:focus-visible {
+	outline: 2px solid var(--browser-accent);
+	outline-offset: -2px;
+}
+
+.root svg {
+	inline-size: 16px;
+	block-size: 16px;
+	flex: none;
+}
+
+.toolbar {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 2px;
+	padding: 6px 8px;
+	border-block-end: 1px solid var(--browser-hairline);
+	background: var(--semantic-color-background-canvas);
+}
+
+/* A page on its way. */
+.toolbar[data-busy="true"]::after {
+	position: absolute;
+	inset-block-end: -1px;
+	inset-inline: 0;
+	block-size: 2px;
+	background: linear-gradient(90deg, transparent, var(--browser-accent), transparent) no-repeat;
+	background-size: 40% 100%;
+	animation: browserLoad 1.1s ease-in-out infinite;
+	content: "";
+}
+
+@keyframes browserLoad {
+	from {
+		background-position: -60% 0;
+	}
+
+	to {
+		background-position: 160% 0;
+	}
+}
+
+.main {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.root .pill {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	max-inline-size: 180px;
+	block-size: var(--browser-touch);
+	margin-inline-start: 4px;
+	padding: 0 6px 0 10px;
+	border-radius: 8px;
+	color: var(--semantic-color-text-secondary);
+}
+
+.root .pill:is(:hover, [aria-expanded="true"]):not(:disabled) {
+	background: var(--browser-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.pillTitle {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.count {
+	display: grid;
+	flex: none;
+	place-items: center;
+	box-sizing: border-box;
+	min-inline-size: 20px;
+	block-size: 20px;
+	padding: 0 4px;
+	border: 1.5px solid currentColor;
+	border-radius: 6px;
+	font-size: 10.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+/* A narrow pane: the address gets the room, the count stands for the tabs, New tab is in their menu. */
+@container (max-width: 620px) {
+	.pillTitle,
+	.wide {
+		display: none;
+	}
+
+	.root .pill {
+		justify-content: center;
+		min-inline-size: var(--browser-touch);
+		margin-inline-start: 2px;
+		padding: 0 4px;
+	}
+}
+
+.scrim {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	touch-action: none;
+}
+
+.menu {
+	position: absolute;
+	z-index: 2;
+	inset-block-start: 4px;
+	inset-inline-end: 8px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	inline-size: min(360px, calc(100% - 16px));
+	max-block-size: calc(100% - 12px);
+	border: 1px solid var(--browser-hairline);
+	border-radius: 12px;
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 12px 32px color-mix(in srgb, black 32%, transparent);
+	overflow: hidden;
+}
+
+.menu:focus {
+	outline: none;
+}
+
+.menuTop {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px;
+	border-block-end: 1px solid var(--browser-hairline);
+}
+
+.root .newTab {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	block-size: var(--browser-touch);
+	padding: 0 10px;
+	border-radius: 8px;
+	text-align: start;
+}
+
+.root .newTab:hover {
+	background: var(--browser-fill-hover);
+}
+
+.root .search {
+	inline-size: 100%;
+	block-size: var(--browser-touch);
+	padding: 0 10px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+}
+
+.root .search:focus {
+	border-color: var(--browser-accent);
+	outline: none;
+}
+
+.list {
+	flex: 1;
+	min-block-size: 0;
+	padding: 0 6px 6px;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	scrollbar-color: var(--browser-hairline) transparent;
+	scrollbar-width: thin;
+}
+
+.group {
+	margin: 0;
+	padding: 10px 10px 4px;
+	color: var(--semantic-color-text-secondary);
+	font-size: 11px;
+}
+
+.tab {
+	display: flex;
+	align-items: center;
+	border-radius: 8px;
+	color: var(--semantic-color-text-secondary);
+}
+
+.tab:hover {
+	background: var(--browser-fill);
+	color: var(--semantic-color-text-primary);
+}
+
+.tab[data-selected="true"] {
+	background: var(--browser-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.root .tabName {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+	min-inline-size: 0;
+	min-block-size: max(40px, var(--browser-touch));
+	padding: 3px 10px;
+	border-radius: 8px;
+	text-align: start;
+}
+
+.initial {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 20px;
+	block-size: 20px;
+	border-radius: 6px;
+	background: var(--browser-fill-hover);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.tab[data-selected="true"] .initial {
+	background: color-mix(in srgb, var(--browser-accent) 22%, transparent);
+	color: var(--browser-accent);
+}
+
+.tabText {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-inline-size: 0;
+	line-height: 1.3;
+}
+
+.tabTitle,
+.host {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.host {
+	color: var(--semantic-color-text-secondary);
+	font-size: 11px;
+}
+
+.root .tabClose {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--browser-touch);
+	block-size: var(--browser-touch);
+	border-radius: 8px;
+	opacity: 0.7;
+}
+
+.root .tabClose svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.root .tabClose:hover {
+	background: var(--browser-fill-hover);
+	opacity: 1;
+}
+
+.root .tool {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--browser-touch);
+	block-size: var(--browser-touch);
+	border-radius: 8px;
+	color: var(--semantic-color-text-secondary);
+}
+
+.root .tool:not(:disabled):hover {
+	background: var(--browser-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.flipped {
+	display: grid;
+	transform: scaleX(-1);
+}
+
+.address {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.root .address input {
+	inline-size: 100%;
+	block-size: var(--browser-touch);
+	padding: 0 10px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+	text-overflow: ellipsis;
+}
+
+.root .address input:focus {
+	border-color: var(--browser-accent);
+	outline: none;
+}
+
+.hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.notice {
+	margin: 0;
+	padding: 6px 12px;
+	border-block-end: 1px solid var(--browser-hairline);
+	color: var(--semantic-color-text-negative);
+}
+
+.background {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 8px 6px 12px;
+	border-block-end: 1px solid var(--browser-hairline);
+	color: var(--semantic-color-text-secondary);
+}
+
+.root .action {
+	flex: none;
+	min-block-size: var(--browser-touch);
+	padding: 4px 12px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+}
+
+.root .action:hover {
+	background: var(--browser-fill-hover);
+}
+
+.state {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px;
+	text-align: center;
+}
+
+.state p {
+	max-inline-size: 36ch;
+	margin: 0 0 4px;
+	color: var(--semantic-color-text-secondary);
+}
+
+.stage {
+	position: relative;
+	flex: 1;
+	min-block-size: 0;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--semantic-color-background-canvas) 88%, black);
+	touch-action: none;
+	user-select: none;
+}
+
+.loadingOverlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px;
+	text-align: center;
+	background: color-mix(in srgb, var(--semantic-color-background-canvas) 92%, transparent);
+	pointer-events: none;
+}
+
+.loadingOverlay p {
+	max-inline-size: 38ch;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+}
+
+.spinner {
+	inline-size: 18px;
+	block-size: 18px;
+	border: 2px solid var(--browser-hairline);
+	border-top-color: var(--browser-accent);
+	border-radius: 50%;
+	animation: browserSpin 0.8s linear infinite;
+}
+
+@keyframes browserSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spinner,
+	.toolbar[data-busy="true"]::after {
+		animation: none;
+	}
+}
+
+.stage:focus-within::after {
+	position: absolute;
+	inset: 0;
+	border: 1px solid color-mix(in srgb, var(--browser-accent) 70%, transparent);
+	content: "";
+	pointer-events: none;
+}
+
+.picture {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}
+
+.directFrame {
+	display: block;
+	flex: 1;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 0;
+	border: 0;
+	background: var(--semantic-color-background-canvas);
+}
+
+.stageHidden {
+	display: none;
+}
+
+.viewToggle {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 2px;
+	margin-inline-start: 2px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+}
+
+.root .viewBtn {
+	block-size: calc(var(--browser-touch) - 6px);
+	padding: 0 7px;
+	border-radius: 6px;
+	color: var(--semantic-color-text-secondary);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.root .viewBtn[aria-pressed="true"] {
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+	box-shadow: 0 1px 2px color-mix(in srgb, black 18%, transparent);
+}
+
+@container (max-width: 420px) {
+	.root .viewBtn {
+		padding: 0 5px;
+		font-size: 10.5px;
+	}
+}
+
+/* Raises a phone's keyboard: a field in the page can't. */
+.root .type {
+	position: absolute;
+	inset-block-end: 12px;
+	inset-inline-end: 12px;
+	display: none;
+	place-items: center;
+	inline-size: 48px;
+	block-size: 48px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 50%;
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 4px 16px color-mix(in srgb, black 32%, transparent);
+}
+
+@media (pointer: coarse) {
+	.root .type {
+		display: grid;
+	}
+}
+
+/* Takes the keys and what an input method writes; nothing of it shows. */
+.keyboard {
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-start: 0;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	font-size: 16px;
+	pointer-events: none;
+	resize: none;
+}
+
+/* --- Annotate mode --- */
+
+.narrowOnly {
+	display: none;
+}
+
+@container (max-width: 620px) {
+	.narrowOnly {
+		display: inline-flex;
+		align-items: center;
+	}
+}
+
+.root .tool[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--browser-accent) 18%, transparent);
+	color: var(--browser-accent);
+}
+
+.annotateBar {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	border-block-end: 1px solid var(--browser-hairline);
+	background: var(--semantic-color-background-canvas);
+}
+
+.annotateBar[data-busy="true"]::after {
+	position: absolute;
+	inset-block-end: -1px;
+	inset-inline: 0;
+	block-size: 2px;
+	background: linear-gradient(90deg, transparent, var(--browser-accent), transparent) no-repeat;
+	background-size: 40% 100%;
+	animation: browserLoad 1.1s ease-in-out infinite;
+	content: "";
+}
+
+.modeToggle {
+	display: inline-flex;
+	flex: none;
+	padding: 2px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+}
+
+.root .modeBtn {
+	block-size: calc(var(--browser-touch) - 6px);
+	padding: 0 10px;
+	border-radius: 6px;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+}
+
+.root .modeBtn[aria-pressed="true"] {
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+	box-shadow: 0 1px 2px color-mix(in srgb, black 18%, transparent);
+}
+
+.annotateCount {
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.annotateBarSpacer {
+	flex: 1;
+}
+
+.root .annotateBarBtn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	block-size: var(--browser-touch);
+	min-inline-size: var(--browser-touch);
+	padding: 0 10px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+}
+
+.root .annotateBarBtn:hover:not(:disabled) {
+	background: var(--browser-fill-hover);
+}
+
+.root .annotateSend {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	block-size: var(--browser-touch);
+	padding: 0 12px;
+	border-radius: 8px;
+	background: var(--browser-accent);
+	color: var(--semantic-color-background-canvas);
+	font-weight: 600;
+}
+
+.root .annotateSend:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+
+.stage[data-frozen="true"] {
+	pointer-events: none;
+}
+
+.annotateLayer {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--semantic-color-background-canvas) 92%, black);
+	touch-action: none;
+	user-select: none;
+	outline: none;
+}
+
+.annotateFrame {
+	position: absolute;
+}
+
+.annotateCanvas {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.annotateSvg {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+}
+
+.hoverOutline {
+	fill: color-mix(in srgb, var(--browser-accent) 12%, transparent);
+	stroke: var(--browser-accent);
+	stroke-width: 2px;
+}
+
+.dragOutline {
+	fill: color-mix(in srgb, var(--browser-accent) 16%, transparent);
+	stroke: var(--browser-accent);
+	stroke-width: 2px;
+	stroke-dasharray: 5 3;
+}
+
+.noteOutline {
+	fill: color-mix(in srgb, var(--browser-accent) 10%, transparent);
+	stroke: var(--browser-accent);
+	stroke-width: 2px;
+}
+
+.hoverLabel {
+	position: absolute;
+	z-index: 3;
+	max-inline-size: 220px;
+	padding: 2px 6px;
+	border-radius: 5px;
+	background: var(--semantic-color-background-surface);
+	border: 1px solid var(--browser-hairline);
+	color: var(--semantic-color-text-primary);
+	font-size: 11px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+	opacity: 0;
+}
+
+.root .noteBadge {
+	position: absolute;
+	z-index: 4;
+	display: grid;
+	place-items: center;
+	inline-size: 24px;
+	block-size: 24px;
+	padding: 0;
+	border: 2px solid var(--semantic-color-background-canvas);
+	border-radius: 999px;
+	background: var(--browser-accent);
+	color: var(--semantic-color-background-canvas);
+	font-size: 11.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	transform: translate(-50%, -50%);
+	box-shadow: 0 2px 6px color-mix(in srgb, black 36%, transparent);
+}
+
+.root .noteBadge[data-active="true"] {
+	transform: translate(-50%, -50%) scale(1.12);
+}
+
+.readingBadge {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-start: 50%;
+	z-index: 5;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 999px;
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 4px 16px color-mix(in srgb, black 28%, transparent);
+	color: var(--semantic-color-text-primary);
+	font-size: 12px;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.notePopover {
+	z-index: 20;
+	inline-size: min(300px, calc(100vw - 24px));
+	padding: 10px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 12px;
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 12px 32px color-mix(in srgb, black 32%, transparent);
+}
+
+.noteDock {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	z-index: 10;
+	padding: 10px;
+	border-block-start: 1px solid var(--browser-hairline);
+	background: var(--semantic-color-background-surface);
+}
+
+.noteEditor {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.noteEditorHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.noteEditorTitle {
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.stepGroup {
+	display: inline-flex;
+	flex: none;
+	gap: 2px;
+}
+
+.root .stepBtn {
+	display: grid;
+	place-items: center;
+	inline-size: var(--browser-touch);
+	block-size: var(--browser-touch);
+	border: 1px solid var(--browser-hairline);
+	border-radius: 6px;
+	background: var(--browser-fill);
+	font-size: 15px;
+	line-height: 1;
+}
+
+.root .stepBtn:hover {
+	background: var(--browser-fill-hover);
+}
+
+.root .noteInput {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 56px;
+	padding: 8px 10px;
+	border: 1px solid var(--browser-hairline);
+	border-radius: 8px;
+	background: var(--browser-fill);
+	color: inherit;
+	font: inherit;
+	resize: none;
+}
+
+.root .noteInput:focus {
+	border-color: var(--browser-accent);
+	outline: none;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+	.root .noteInput {
+		font-size: 16px;
+	}
+}
+
+.noteEditorFoot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.root .annotateDone {
+	block-size: var(--browser-touch);
+	padding: 0 12px;
+	border-radius: 8px;
+	background: var(--browser-accent);
+	color: var(--semantic-color-background-canvas);
+	font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.annotateBar[data-busy="true"]::after {
+		animation: none;
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.work",
+	"version": "0.2.0",
+	"title": "Ruddir Work Tracker",
+	"description": "Active-first Work board with live stage progress bar, RSI metrics, Bolder Ideas collector, independent Reviewer Verdict forms, Tester real-try proof, and agent tools.",
+	"icon": "check"
+}

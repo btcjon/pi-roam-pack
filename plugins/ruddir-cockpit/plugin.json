@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.cockpit",
+	"version": "0.2.0",
+	"title": "Ruddir Cockpit",
+	"description": "Unified Ruddir Command Center: live overview, editable Burn Guard plan pacing, who-does-what agent roster, and Rule Book.",
+	"icon": "apps"
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.browser",
+	"version": "0.1.0",
+	"title": "Aside Browser",
+	"description": "See and drive the owner's logged-in Aside browser on their Mac from a session's side panel, via native Aside Remote Control.",
+	"icon": "public",
+	"requires": ["pi.sessions", "pi.transcript", "pi.coding", "pi.mentions"]
+}

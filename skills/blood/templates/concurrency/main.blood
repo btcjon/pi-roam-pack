@@ -1,0 +1,95 @@
+/// Structured concurrency, custom services/layers, Shared<Mutex<T>>, and Channels.
+namespace conc_demo
+
+/// Pure custom service (no host I/O required); callers declare `needs { Store }`.
+pub service Store {
+    fn get(key: str) -> u64 fails { std.NotFound }
+    fn put(key: str, val: u64)
+}
+
+priv fn release_store(move s: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>) {
+    std.sync.Shared.release_mutex(move s)
+}
+
+/// Thread-safe in-memory layer backed by `Shared<Mutex<Map<str, u64>>>`.
+pub layer Store.Memory: Store {
+    let data: std.sync.Shared<std.sync.Mutex<Map<str, u64>>> =
+        std.sync.Shared.new_mutex<Map<str, u64>>(Map.new())
+    defer release_store(move data)
+
+    fn get(key: str) -> u64 fails { std.NotFound } {
+        let hit = std.sync.Shared.with_mutex(data) { m => m.lookup(key) }
+        hit ?? fail std.NotFound {}
+    }
+
+    fn put(key: str, val: u64) {
+        std.sync.Shared.with_mutex(data) { mut m =>
+            m.insert(key.clone(), val)
+        }
+    }
+}
+
+/// Race two simulated replicas; the winner cancels and joins the loser.
+pub fn fastest_replica() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    race {
+        { std.tasks.sleep(std.time.millis(30))?; "primary" },
+        { std.tasks.sleep(std.time.millis(5))?; "replica" },
+    }
+}
+
+/// Fan out CPU work in parallel across `PoolTasks` (preserving order).
+pub fn squares(xs: [u64]) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.par_map(xs) { x => x * x }
+}
+
+/// Producer-consumer pipeline through a bounded linear `Channel<u64>`.
+pub fn sum_via_channel(n: u64) -> u64 needs { std.tasks.Tasks } {
+    let ch = std.sync.Channel.new<u64>(8)
+    let total: u64 = 0
+    scope {
+        let producer = fork {
+            let s = ch.sink()
+            for i in 1..=n {
+                let _ = s.send(i)
+            }
+            std.sync.Sink.release(move s)
+        }
+        loop {
+            let item = try ch.recv()
+            match item {
+                .Ok(v) => { total += v; continue }
+                .Err(_) => break
+            }
+        }
+        std.tasks.Task.join_ok(move producer)
+    }
+    std.sync.Channel.release(move ch)
+    total
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    provide { std.tasks.PoolTasks, Store.Memory } {
+        Store.put("hits", 42)
+        let hits = Store.get("hits") ?? 0
+        let sq = squares([2, 3, 4])
+        let ch_sum = sum_via_channel(10)
+        let winner = fastest_replica() ?? "cancelled"
+        let msg = "hits=$hits winner=$winner sq=[${sq[0]},${sq[1]},${sq[2]}] sum=$ch_sum\n"
+        try { std.sys.Stdio.write_out(msg)?; 0 } catch { std.sys.IoError { .. } => 1 }
+    }
+}
+
+test "deterministic race picks faster replica on VM fibers" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert fastest_replica()? == "replica"
+    }
+}
+
+test "custom service, par_map, and channel pipeline work on PoolTasks" {
+    provide { std.tasks.PoolTasks, Store.Memory } {
+        Store.put("k", 7)
+        assert Store.get("k")? == 7
+        assert squares([1, 2, 3, 4]) == [1, 4, 9, 16]
+        assert sum_via_channel(10) == 55
+    }
+}

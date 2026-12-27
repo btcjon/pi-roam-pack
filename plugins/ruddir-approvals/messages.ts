@@ -1,0 +1,46 @@
+import { approvalsPlugin } from "./plugin.ts";
+
+export const messages = approvalsPlugin.messages({
+	en: {
+		kindTitle: "Rule 2 Gate",
+		tickRead: "Read",
+		tickUse: "Ask for Rule 2 approval",
+		tickEdit: "Configure Rule 2 Gate",
+		requestTitle: "Rule 2 approval",
+		enabledLabel: "Require Rule 2 cards for gated actions",
+		enabledHelp:
+			"Agents raise structured cards in your Inbox for spending, sending/posting, publishing, deleting, sign-ins/access, taste, forced restarts, or anything irreversible.",
+		approve: "Approve",
+		decline: "Decline",
+		discuss: "Discuss",
+		decision: "Your decision",
+		notePlaceholder: "Add a note, condition, or reply…",
+		reversibleNo: "Irreversible",
+		hiddenWarning:
+			"Details mention an amount or recipient not shown in the summary. Review the details before approving.",
+		details: "Details",
+		noteHint: "⌘/Ctrl + Enter sends your text as Discuss. It never approves.",
+		discussNeedsText: "Write your question or reply first, then press Discuss.",
+		askHint: "Asking keeps this open. ⌘/Ctrl + Enter asks. Only Approve approves.",
+		askNeedsText: "Write your question first, then press Ask a question.",
+		pressAgain: "That press didn't count. Press again.",
+		sendFailed: "Couldn't send your answer. Check the request and try again.",
+		discussOutcome: "Discuss",
+		approvedOutcome: "Approved",
+		declinedOutcome: "Declined",
+		yourNote: "Your note",
+		sendTitle: "Send approval",
+		sendOnce: "Yes sends exactly this, once. Until then nothing leaves Pi.",
+		sendTo: "To",
+		sendCost: "Cost",
+		sendCostUnknown: "Pi can't see the price. Check it before you approve.",
+		sendNoTo: "Pi can't see who gets it.",
+		sendCall: "The whole call",
+		sendPrivate: "A private place wants to send something",
+		sendShow: "Show what it wants to send",
+		sendGateLabel: "Hold messages and payments until I approve",
+		sendGateHelp:
+			"Holds the messages, posts, shares and purchases Pi recognises until you approve. It can't see inside script files or programs it doesn't know, and holds nothing if this plugin is off or broken.",
+		sendGateOwner: "Only Owner can see or change this.",
+	},
+});

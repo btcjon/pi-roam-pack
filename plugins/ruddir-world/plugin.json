@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.world",
+	"version": "0.1.0",
+	"title": "Ruddir Memory & World",
+	"description": "2nd Brain & World Context ontology: Projects, People, Decisions, Preferences, Systems, and live Hindsight recall.",
+	"icon": "search"
+}

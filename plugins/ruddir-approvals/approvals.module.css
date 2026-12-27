@@ -1,0 +1,575 @@
+/* Ruddir Rule 2 Gate. Shares the Work board's craft: near-borderless surfaces built from
+ * tints of the text color, so dark and light both work. */
+
+/* The card in the Inbox and transcript, and the settings page: their hosts own the outer padding. */
+.root,
+.headline {
+	--panel-fill: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--panel-fill-hover: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--panel-fill-active: color-mix(in srgb, var(--semantic-color-text-primary) 11%, transparent);
+	--panel-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--panel-muted: var(--semantic-color-text-secondary);
+	--panel-accent: var(--semantic-color-text-information);
+	--panel-amber: var(--semantic-color-text-on-secondary-fill-warning);
+	--panel-slate: color-mix(in srgb, var(--semantic-color-text-secondary) 65%, transparent);
+}
+
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	inline-size: 100%;
+	min-inline-size: 0;
+	box-sizing: border-box;
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.root[data-compact] {
+	gap: 10px;
+}
+
+/* ---------------------------- Controls ---------------------------- */
+
+.btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-block-size: 28px;
+	max-inline-size: 100%;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--panel-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.btn > svg {
+	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.btn[data-tone="soft"],
+.btn[aria-pressed="true"],
+.btn[aria-expanded="true"] {
+	background: var(--panel-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="accent"] {
+	background: color-mix(in srgb, var(--panel-accent) 15%, transparent);
+	color: var(--panel-accent);
+}
+
+.btn:hover:not(:disabled) {
+	background: var(--panel-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="soft"]:hover:not(:disabled) {
+	background: var(--panel-fill-active);
+}
+
+.btn[data-tone="accent"]:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--panel-accent) 23%, transparent);
+	color: var(--panel-accent);
+}
+
+.btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.btn[aria-pressed="true"]:disabled {
+	opacity: 1;
+}
+
+.btn:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+/* One track, three answers of the same size. Each sends on press, so none looks chosen beforehand; the words carry
+ * the choice, the color only follows. */
+.picker {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 2px;
+	inline-size: 100%;
+	max-inline-size: 26rem;
+	padding: 2px;
+	box-sizing: border-box;
+	border-radius: 9px;
+	background: var(--panel-fill);
+}
+
+.segment {
+	--segment-tone: var(--panel-accent);
+	min-inline-size: 0;
+	min-block-size: 32px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--segment-tone);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 120ms ease;
+}
+
+.segment[data-decision="approve"] {
+	--segment-tone: var(--semantic-color-text-positive);
+}
+
+.segment[data-decision="decline"] {
+	--segment-tone: var(--semantic-color-text-negative);
+}
+
+.segment:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--segment-tone) 13%, transparent);
+}
+
+.segment:active:not(:disabled) {
+	background: color-mix(in srgb, var(--segment-tone) 21%, transparent);
+}
+
+.segment:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.segment:focus-visible,
+.detailsToggle:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.hint {
+	margin: 0;
+	color: var(--panel-muted);
+	font-size: 11px;
+}
+
+.field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 32px;
+	margin: 0;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--panel-fill);
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	outline: none;
+	transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+textarea.field {
+	display: block;
+	resize: vertical;
+}
+
+.field::placeholder {
+	color: var(--panel-muted);
+	opacity: 0.8;
+}
+
+.field:hover:not(:disabled) {
+	background: var(--panel-fill-hover);
+}
+
+.field:focus {
+	background: var(--panel-fill-hover);
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.field:disabled {
+	opacity: 0.6;
+}
+
+.codeField {
+	font-family: var(--semantic-font-family-code);
+	font-size: 11.5px;
+	line-height: 1.6;
+}
+
+.switch {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.switchTrack {
+	box-sizing: border-box;
+	inline-size: 26px;
+	block-size: 16px;
+	padding: 2px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 24%, transparent);
+	transition: background 120ms ease;
+}
+
+.switchThumb {
+	display: block;
+	inline-size: 12px;
+	block-size: 12px;
+	border-radius: 50%;
+	background: var(--semantic-color-background-canvas);
+	transition: translate 120ms ease;
+}
+
+.switch[aria-checked="true"] .switchTrack {
+	background: var(--panel-accent);
+}
+
+.switch[aria-checked="true"] .switchThumb {
+	translate: 10px 0;
+}
+
+.switch:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.switch:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+	.switchTrack {
+		border: 1px solid ButtonText;
+		padding: 1px;
+	}
+
+	.switchThumb {
+		background: ButtonText;
+	}
+
+	.switch[aria-checked="true"] .switchTrack {
+		background: Highlight;
+	}
+}
+
+/* -------------------------- Request card -------------------------- */
+
+/* The pills, then the summary in the font its host gives it. */
+.headline {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.tag {
+	--panel-tone: var(--panel-muted);
+	display: inline-flex;
+	align-items: center;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: 1px 6px;
+	border-radius: 5px;
+	background: color-mix(in srgb, var(--panel-tone) 10%, transparent);
+	color: var(--panel-tone);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.45;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+/* The amount or recipient: the strongest pill, wrapped when long and never cut. */
+.tag[data-tone="target"] {
+	--panel-tone: var(--semantic-color-text-primary);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel-tone) 16%, transparent);
+	font-weight: 600;
+}
+
+.tag[data-tone="accent"] {
+	--panel-tone: var(--panel-accent);
+}
+
+.tag[data-tone="positive"] {
+	--panel-tone: var(--semantic-color-text-positive);
+}
+
+.tag[data-tone="negative"] {
+	--panel-tone: var(--semantic-color-text-negative);
+}
+
+.tag[data-tone="warning"] {
+	--panel-tone: var(--panel-amber);
+}
+
+.note {
+	margin: 0;
+	color: var(--panel-muted);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.callout {
+	margin: 0;
+	padding: 9px 11px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--panel-amber) 9%, transparent);
+	color: var(--panel-amber);
+	font-size: 12px;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.details {
+	display: flex;
+	flex-direction: column;
+	border-block: 1px solid var(--panel-hairline);
+}
+
+.detailsToggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	inline-size: 100%;
+	min-block-size: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--panel-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	text-align: start;
+	cursor: pointer;
+}
+
+.detailsToggle:hover {
+	color: var(--semantic-color-text-primary);
+}
+
+.detailsToggle > svg {
+	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.detailsPreview {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detailsText {
+	margin: 0;
+	padding-block: 2px 10px;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.detailsPreview[data-code],
+.detailsText[data-code] {
+	font-family: var(--semantic-font-family-code);
+	font-size: 11.5px;
+}
+
+.detailsText[data-code] {
+	margin-block-end: 10px;
+	padding: 9px 11px;
+	border-radius: 8px;
+	background: var(--panel-fill);
+}
+
+.outcome,
+.form {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.form:empty,
+.askBack:empty {
+	display: none;
+}
+
+/* "Ask a question" and what was asked, between the text box and the answers. */
+.askBack {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+
+.outcome {
+	padding-block-start: 10px;
+	border-block-start: 1px solid var(--panel-hairline);
+}
+
+/* ---------------------------- Settings ---------------------------- */
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-inline-size: 0;
+}
+
+.section + .section {
+	padding-block-start: 14px;
+	border-block-start: 1px solid var(--panel-hairline);
+}
+
+.sectionHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-block-size: 28px;
+}
+
+.sectionTitle {
+	margin: 0;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.count {
+	margin-inline-start: 6px;
+	color: var(--panel-muted);
+	font-size: 11px;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.actionBar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.entry {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-inline-size: 0;
+	padding-block: 9px;
+}
+
+.entry + .entry {
+	border-block-start: 1px solid var(--panel-hairline);
+}
+
+.entryHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.entryTime {
+	margin-inline-start: auto;
+	color: var(--panel-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.entrySummary {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Fingers get larger targets; 16px keeps iOS from zooming into a field. */
+@media (pointer: coarse) {
+	.btn,
+	.segment,
+	.detailsToggle,
+	.switch {
+		min-block-size: 36px;
+	}
+
+	.field {
+		font-size: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.root * {
+		transition: none;
+	}
+}
+
+/* --------------------------- Send approval --------------------------- */
+
+.picker[data-answers="2"] {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.send {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-inline-size: 0;
+}
+
+.sendLine {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* What will be sent, as written and never cut: long text scrolls inside. */
+.sendText {
+	margin: 0;
+	padding: 9px 11px;
+	max-block-size: 24rem;
+	overflow: auto;
+	border-radius: 8px;
+	background: var(--panel-fill);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

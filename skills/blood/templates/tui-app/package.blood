@@ -1,0 +1,14 @@
+Package {
+    name: "counter_tui"
+    version: "0.1.0"
+    entry: "counter_tui.main"
+    toolchain: "0.0.24"
+    caps: [.Env, .Stdio, .Tty]
+    ffi: Ffi {}
+    deps: [
+        Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }
+    ]
+    grants: [
+        Grant { via: ["tui", "terminal"], caps: [.Env], allow_ffi: true }
+    ]
+}

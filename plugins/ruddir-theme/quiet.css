@@ -1,0 +1,73 @@
+/* Background tasks' reports, scratchpad notes and routine starts in the chat: one quiet line, whole after a press
+ * (`quiet.ts` marks them). Not in components.css: this one does set sizes. A note a search leads to stays whole. */
+
+/* Folded notes collapse cleanly without expensive :has() row invalidation. */
+
+[data-row-key]:not([data-reveal-entry]) [data-ruddir-note="closed"] {
+	/* The bubble. */
+	& > :first-child {
+		padding: 3px 0;
+		border-color: transparent;
+		background: none;
+		cursor: pointer;
+	}
+
+	& > :first-child > :not([data-transcript-sender]) {
+		display: none;
+	}
+
+	& [data-transcript-sender] {
+		block-size: 18px;
+		font-size: 12px;
+		line-height: 18px;
+	}
+
+	& [data-transcript-sender] button:hover {
+		text-decoration: none;
+	}
+
+	& > :first-child:hover [data-transcript-sender]:not([data-ruddir-trouble]) {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+/* A long name is cut before the time, which stays in sight and folds an open note again. */
+[data-ruddir-note] [data-transcript-sender]:has(> button) {
+	display: flex;
+
+	& > button {
+		display: block;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	& > button > svg {
+		vertical-align: middle;
+		margin-inline-end: 4px;
+	}
+
+	&::after {
+		flex: none;
+		white-space: pre;
+	}
+}
+
+/* A task that didn't get done says so by its colour too: its "failed" may be cut off with the name. */
+[data-ruddir-note] [data-ruddir-trouble] {
+	color: var(--semantic-color-text-negative);
+}
+
+[data-ruddir-note] [data-ruddir-took]:not([data-ruddir-took=""])::after {
+	content: " · " attr(data-ruddir-took);
+}
+
+[data-ruddir-note="open"] [data-transcript-sender] {
+	cursor: pointer;
+}
+
+div[data-transcript-sender][role="button"]:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}

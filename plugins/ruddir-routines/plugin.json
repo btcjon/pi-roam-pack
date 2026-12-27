@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.routines",
+	"version": "0.2.0",
+	"title": "Ruddir Routines",
+	"description": "Scheduled autonomous routines with interval and daily-time triggers, SessionControl dispatch, run history log, and agent tools.",
+	"icon": "bolt"
+}

@@ -1,0 +1,112 @@
+/// Localhost HTTP/1.1 JSON service using `@derive(http.Api)` and `@derive(std.Json)`.
+/// NOTE: `http.serve` binds to `127.0.0.1` only. For public HTTPS, terminate TLS in front
+/// with Caddy/nginx/Cloudflare (Blood's `pkg/tls` is unaudited pre-alpha).
+namespace notes_api
+
+@derive(Copy, std.Json, Eq, Show)
+pub struct Health {
+    pub ok: bool,
+    pub count: u64,
+}
+
+@derive(std.Json, Eq, Show)
+pub struct Note {
+    pub id: u64,
+    pub text: str,
+}
+
+@derive(std.Json)
+pub struct Note.Draft {
+    pub text: str,
+}
+
+@derive(http.Api)
+pub service Notes {
+    @http.get(path: "/health")
+    fn health() -> Health
+
+    @http.get(path: "/notes")
+    fn list() -> Vec<Note>
+
+    @http.get(path: "/notes/{id}")
+    fn get(id: u64) -> Note fails { std.NotFound }
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(draft)
+    fn add(draft: Note.Draft) -> Note fails { std.Malformed }
+}
+
+priv fn release_notes(move s: std.sync.Shared<std.sync.Mutex<Vec<Note>>>) {
+    std.sync.Shared.release_mutex(move s)
+}
+
+pub layer Notes.Memory: Notes {
+    let notes: std.sync.Shared<std.sync.Mutex<Vec<Note>>> =
+        std.sync.Shared.new_mutex<Vec<Note>>([])
+    defer release_notes(move notes)
+
+    fn health() -> Health {
+        let count = std.sync.Shared.with_mutex(notes) { ns => ns.len() }
+        Health { ok: true, count }
+    }
+
+    fn list() -> Vec<Note> {
+        std.sync.Shared.with_mutex(notes) { ns => ns.clone() }
+    }
+
+    fn get(id: u64) -> Note fails { std.NotFound } {
+        let found = std.sync.Shared.with_mutex(notes) { ns => ns.find { n => n.id == id } }
+        found ?? fail std.NotFound {}
+    }
+
+    fn add(draft: Note.Draft) -> Note fails { std.Malformed } {
+        let trimmed = draft.text.trim()
+        if trimmed.is_empty() {
+            fail std.Malformed { at: 0 }
+        }
+        std.sync.Shared.with_mutex(notes) { mut ns =>
+            let made = Note { id: ns.len() + 1, text: trimmed }
+            ns.push(made.clone())
+            made
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, Notes.Memory, Notes.Http.App } {
+        let port_str = std.sys.Env.var("PORT") ?? "8080"
+        let port = (std.num.parse_u64(port_str) ?? 8080u64).to_u16()
+        std.sys.Stdio.eprintln("notes_api listening on http://127.0.0.1:$port")
+        try {
+            let listener = http.listen(port)?
+            defer { std.sys.Net.close(move listener) ?? () }
+            let signals = std.sys.Signals.open([.Int, .Term])?
+            defer { signals.close() ?? () }
+            http.serve_on_signals(listener, signals, http.ServeOptions {}, { _ => .Continue })?
+            0
+        } catch {
+            std.sys.IoError { kind, .. } => {
+                std.sys.Stdio.eprintln("io error: $kind")
+                1
+            },
+            e => {
+                std.sys.Stdio.eprintln("route conflict: $e")
+                1
+            },
+        }
+    }
+}
+
+test "loopback client creates, lists, fetches, and checks health" {
+    provide { Notes.Memory, Notes.Http.App, http.Call.Loopback } {
+        let api = Notes.Http.Client { base: "http://local" }
+        let h0 = api.health()?
+        assert h0.ok && h0.count == 0
+
+        let created = api.add(Note.Draft { text: "  ship blood skill  " })?
+        assert created == Note { id: 1, text: "ship blood skill" }
+        assert api.get(1)? == created
+        assert api.list()?.len() == 1
+        assert api.health()?.count == 1
+    }
+}

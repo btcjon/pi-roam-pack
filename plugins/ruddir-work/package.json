@@ -1,0 +1,15 @@
+{
+	"name": "@ruddir/work",
+	"version": "0.2.0",
+	"type": "module",
+	"private": true,
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"dependencies": {
+		"@xyflow/react": "13.1.0"
+	}
+}

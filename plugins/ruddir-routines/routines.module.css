@@ -1,0 +1,661 @@
+/* Ruddir Routines. Shares the Work board's craft: near-borderless surfaces built from
+ * tints of the text color, so dark and light both work, from a 340px split pane to a wide main tab. */
+
+.root {
+	--panel-fill: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--panel-fill-hover: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--panel-fill-active: color-mix(in srgb, var(--semantic-color-text-primary) 11%, transparent);
+	--panel-hairline: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+	--panel-muted: var(--semantic-color-text-secondary);
+	--panel-accent: var(--semantic-color-text-information);
+	--panel-amber: var(--semantic-color-text-on-secondary-fill-warning);
+	--panel-slate: color-mix(in srgb, var(--semantic-color-text-secondary) 65%, transparent);
+
+	container: routines / inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	inline-size: 100%;
+	max-inline-size: 58rem;
+	margin-inline: auto;
+	padding: 12px 12px 40px;
+	box-sizing: border-box;
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+/* ---------------------------- Controls ---------------------------- */
+
+.btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-block-size: 28px;
+	max-inline-size: 100%;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--panel-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.btn > svg {
+	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
+}
+
+.btn[data-tone="soft"],
+.btn[aria-pressed="true"],
+.btn[aria-expanded="true"] {
+	background: var(--panel-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="accent"] {
+	background: color-mix(in srgb, var(--panel-accent) 15%, transparent);
+	color: var(--panel-accent);
+}
+
+.btn:hover:not(:disabled) {
+	background: var(--panel-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.btn[data-tone="soft"]:hover:not(:disabled) {
+	background: var(--panel-fill-active);
+}
+
+.btn[data-tone="accent"]:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--panel-accent) 23%, transparent);
+	color: var(--panel-accent);
+}
+
+.btn[data-tone="danger"]:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--semantic-color-text-negative) 11%, transparent);
+	color: var(--semantic-color-text-negative);
+}
+
+.btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.btn[aria-pressed="true"]:disabled {
+	opacity: 1;
+}
+
+.btn:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 32px;
+	margin: 0;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--panel-fill);
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	outline: none;
+	transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+textarea.field {
+	display: block;
+	resize: vertical;
+}
+
+.field::placeholder {
+	color: var(--panel-muted);
+	opacity: 0.8;
+}
+
+.field:hover:not(:disabled) {
+	background: var(--panel-fill-hover);
+}
+
+.field:focus {
+	background: var(--panel-fill-hover);
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-halo);
+}
+
+.field:disabled {
+	opacity: 0.6;
+}
+
+.labeled {
+	display: flex;
+	flex: 1 1 7rem;
+	flex-direction: column;
+	gap: 4px;
+	min-inline-size: 0;
+}
+
+.switch {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.switchTrack {
+	box-sizing: border-box;
+	inline-size: 26px;
+	block-size: 16px;
+	padding: 2px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 24%, transparent);
+	transition: background 120ms ease;
+}
+
+.switchThumb {
+	display: block;
+	inline-size: 12px;
+	block-size: 12px;
+	border-radius: 50%;
+	background: var(--semantic-color-background-canvas);
+	transition: translate 120ms ease;
+}
+
+.switch[aria-checked="true"] .switchTrack {
+	background: var(--panel-accent);
+}
+
+.switch[aria-checked="true"] .switchThumb {
+	translate: 10px 0;
+}
+
+.switch:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.switch:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+	.switchTrack {
+		border: 1px solid ButtonText;
+		padding: 1px;
+	}
+
+	.switchThumb {
+		background: ButtonText;
+	}
+
+	.switch[aria-checked="true"] .switchTrack {
+		background: Highlight;
+	}
+}
+
+/* ----------------------------- Header ----------------------------- */
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 8px;
+	min-inline-size: 0;
+}
+
+.titleGroup {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.title {
+	margin: 0;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.headerControls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-inline-size: 0;
+}
+
+.countBadge {
+	min-inline-size: 18px;
+	padding: 1px 5px;
+	box-sizing: border-box;
+	border-radius: 6px;
+	background: var(--panel-fill);
+	color: var(--panel-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	min-inline-size: 0;
+}
+
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-block-size: 28px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--panel-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.tab:hover {
+	color: var(--semantic-color-text-primary);
+}
+
+.tab[aria-pressed="true"] {
+	background: var(--panel-fill-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.tab:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.tabCount {
+	color: var(--panel-muted);
+	font-size: 11px;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------- Templates ---------------------------- */
+
+.templates {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+
+.templatesLabel {
+	margin-inline-end: 6px;
+	color: var(--panel-muted);
+	font-size: 11.5px;
+}
+
+.spacer {
+	flex: 1;
+}
+
+/* ----------------------------- Panels ----------------------------- */
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-inline-size: 0;
+	padding: 12px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 4%, transparent);
+}
+
+.panelTitle {
+	margin: 0;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.formRow,
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.pills {
+	align-items: center;
+	gap: 2px;
+}
+
+.formActions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 6px;
+}
+
+.labeledWide {
+	flex: 2 1 11rem;
+}
+
+.label {
+	color: var(--panel-muted);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.note {
+	margin: 0;
+	color: var(--panel-muted);
+	font-size: 11.5px;
+	overflow-wrap: anywhere;
+}
+
+.empty {
+	padding: 32px 16px;
+	color: var(--panel-muted);
+	text-align: center;
+}
+
+/* ------------------------------ Rows ------------------------------ */
+
+.list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.row {
+	min-inline-size: 0;
+	border: 1px solid transparent;
+}
+
+.row + .row:not([data-expanded]) {
+	border-block-start-color: var(--panel-hairline);
+}
+
+.row[data-expanded] {
+	margin-block: 4px;
+	border-color: color-mix(in srgb, var(--semantic-color-text-primary) 8%, transparent);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 4%, transparent);
+}
+
+.row[data-expanded] + .row:not([data-expanded]) {
+	border-block-start-color: transparent;
+}
+
+.rowHeader {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	transition: background 120ms ease;
+}
+
+.rowHeader:hover {
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 4%, transparent);
+}
+
+.row[data-expanded] .rowHeader:hover {
+	background: transparent;
+}
+
+/* The toggle's hit area covers the whole header; the other controls stand above it. */
+.rowToggle {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 3px;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	outline: none;
+}
+
+.rowToggle::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 8px;
+}
+
+.rowToggle:focus-visible::after {
+	outline: 2px solid var(--semantic-color-focus-halo);
+}
+
+.rowHeader > .btn,
+.rowHeader > .switch {
+	position: relative;
+	z-index: 1;
+}
+
+.rowHeader > .btn {
+	padding-inline: 7px;
+}
+
+.rowMain,
+.rowMeta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.rowMeta {
+	flex-wrap: wrap;
+	gap: 0 10px;
+	padding-inline-start: 14px;
+	color: var(--panel-muted);
+	font-size: 11.5px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.rowTitle {
+	min-inline-size: 0;
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.row[data-expanded] .rowTitle {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.row[data-paused] .rowTitle {
+	color: var(--panel-muted);
+}
+
+.dot {
+	--panel-tone: var(--panel-slate);
+	flex: none;
+	inline-size: 6px;
+	block-size: 6px;
+	border-radius: 50%;
+	background: var(--panel-tone);
+}
+
+.dot[data-tone="positive"] {
+	--panel-tone: var(--semantic-color-text-positive);
+}
+
+.dot[data-tone="negative"] {
+	--panel-tone: var(--semantic-color-text-negative);
+}
+
+.status {
+	--panel-tone: var(--panel-muted);
+	color: var(--panel-tone);
+}
+
+.status[data-tone="positive"] {
+	--panel-tone: var(--semantic-color-text-positive);
+}
+
+.status[data-tone="negative"] {
+	--panel-tone: var(--semantic-color-text-negative);
+}
+
+.chevron {
+	display: inline-flex;
+	flex: none;
+	color: var(--panel-slate);
+	transition: transform 120ms ease;
+}
+
+.chevron > svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.row[data-expanded] .chevron {
+	transform: rotate(180deg);
+}
+
+.detail {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 2px 12px 12px;
+}
+
+.detailField {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-inline-size: 0;
+}
+
+.detailValue {
+	margin: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.code {
+	color: var(--panel-muted);
+	font-family: var(--semantic-font-family-code);
+	font-size: 11px;
+	overflow-wrap: anywhere;
+}
+
+.actionBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+/* -------------------------- Run history --------------------------- */
+
+.run {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 10px 12px;
+}
+
+.run + .run {
+	border-block-start: 1px solid var(--panel-hairline);
+}
+
+.runHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 10px;
+}
+
+.runHead > .rowMain {
+	flex: 1 1 10rem;
+}
+
+.runTime {
+	color: var(--panel-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.run .note {
+	padding-inline-start: 14px;
+}
+
+@container routines (inline-size >= 44rem) {
+	.row:not([data-expanded]) .rowToggle {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-inline-end: 8px;
+	}
+
+	.row:not([data-expanded]) .rowMeta {
+		flex: none;
+		padding-inline-start: 0;
+	}
+}
+
+/* Fingers get larger targets; 16px keeps iOS from zooming into a field. */
+@media (pointer: coarse) {
+	.btn,
+	.tab,
+	.switch {
+		min-block-size: 36px;
+	}
+
+	.field {
+		font-size: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.root * {
+		transition: none;
+	}
+}

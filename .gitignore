@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.p8
+*.pem
+*.key
+*.bak
+*.tar.gz
