@@ -48,7 +48,7 @@ Always run a parallel `Promise.allSettled` fan-out across live working providers
 
 ### Optional Escalation: Browser Grok Heavy (Aside)
 - Use Executor Code Mode by default (faster, direct X/Reddit/HN URLs, works unattended, `~$0.01–$0.02` total).
-- Escalate to JB's signed-in `grok.com` Heavy via Aside only when explicitly requested or when broad X firehose discovery is mission-critical — and note that Grok Heavy typically cites `<6` inline links (often 0 direct X/HN URLs), so keep Executor's direct links as your primary citation record.
+- Escalate to the owner's signed-in `grok.com` Heavy via Aside only when explicitly requested or when broad X firehose discovery is mission-critical — and note that Grok Heavy typically cites `<6` inline links (often 0 direct X/HN URLs), so keep Executor's direct links as your primary citation record.
 
 ## Signal Quality & Output Standard
 - **Cross-platform corroboration:** Require at least two independent platforms (e.g., X + Reddit, or Reddit + HN) before calling a pattern "consensus."

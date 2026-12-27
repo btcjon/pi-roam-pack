@@ -93,6 +93,14 @@ Installed to `~/.agents/skills/` when using `--all`:
 
 ---
 
+## Recommended Companion Stack (Optional, High Leverage)
+The plugins and templates work on their own, and unlock their full power when paired with:
+- **Executor (`mcp__executor`)** — Unified MCP gateway for live connected accounts & Code Mode research (Tavily, Exa, GitHub, Hacker News, Cloudflare, Notion, etc.). Used by `templates/council/` and the `ruddir-*-research` skills.
+- **Aside (`mcp__aside`)** — Real browser automation & visual page checks (powers the `ruddir-browser` panel and lets agents inspect live pages without headless Chromium).
+- **fnox** — Open-source secret manager CLI used by `superdao-secrets` so agents can run commands with API keys while keeping raw values out of chat and logs.
+
+---
+
 ## Notes Before Customizing
 - Search for `YOUR_USER`, `example.com`, `example-tailnet.ts.net`, and `your-github-user` if you want to wire plugins like `ruddir-approvals`, `ruddir-sites`, `ruddir-browser`, or `ruddir-connectors` to your own domain, GitHub username, or tailnet.
 - `superdao-secrets` intentionally references the open-source `fnox` CLI (its backend), and `ruddir-approvals` intentionally parses `op://` URI strings in its 1Password approval guard and tests. Neither contains any real credentials.
