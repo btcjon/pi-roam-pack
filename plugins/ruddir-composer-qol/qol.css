@@ -6,7 +6,24 @@
 	display: none;
 }
 
-.qol-cache-pill,
+.qol-cache-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 2px 4px;
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, inherit);
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	font-size: 11px;
+	line-height: 1.35;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 120ms ease, color 120ms ease;
+}
+
 .qol-stash-pill {
 	display: inline-flex;
 	align-items: center;
@@ -55,10 +72,7 @@
 }
 
 .qol-cache-rate {
-	margin-inline-start: 2px;
-	padding-inline-start: 4px;
-	border-inline-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-	font-weight: 600;
+	font-weight: 500;
 }
 
 /* Mobile / narrow composer parity: keep a compact cache hit % pill visible! */
@@ -220,11 +234,11 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	padding: 2px 6px;
+	padding: 2px 4px;
 	min-height: 22px;
-	border: 1px solid var(--semantic-color-border-subtle, color-mix(in srgb, currentColor 18%, transparent));
+	border: none;
 	border-radius: var(--semantic-dimension-radius-small, 6px);
-	background: var(--semantic-color-background-fill-ghost-neutral, transparent);
+	background: transparent;
 	color: var(--semantic-color-text-secondary, inherit);
 	font: var(--semantic-typography-ui-tertiary, inherit);
 	font-size: 11px;
@@ -232,7 +246,7 @@
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+	transition: background-color 120ms ease, color 120ms ease;
 }
 
 @media (hover: hover) {

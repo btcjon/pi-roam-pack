@@ -468,6 +468,7 @@ function LinkPart({ text }: DrawnProps) {
 function ImagePart({ text }: DrawnProps) {
 	const [open, setOpen] = useState(false);
 	const [failed, setFailed] = useState(false);
+	const [loaded, setLoaded] = useState(false);
 	const [retried, setRetried] = useState(false);
 	const { url: signedMedia, refresh } = useSignedMedia();
 	const url = text("url");
@@ -480,6 +481,7 @@ function ImagePart({ text }: DrawnProps) {
 
 	useEffect(() => {
 		setFailed(false);
+		setLoaded(false);
 	}, [src]);
 
 	useEffect(() => {
@@ -496,7 +498,7 @@ function ImagePart({ text }: DrawnProps) {
 	}, [open]);
 
 	if (waitingForSign) {
-		return <span aria-label={words} className={styles.hint} />;
+		return <div aria-label={words} className={styles.imagePlaceholder} role="img" />;
 	}
 
 	if (src === undefined || failed) {
@@ -518,13 +520,14 @@ function ImagePart({ text }: DrawnProps) {
 				<button
 					aria-label={alt ? `Zoom image: ${alt}` : "Zoom image"}
 					className={styles.imageButton}
+					data-loading={!loaded ? "" : undefined}
 					onClick={() => setOpen(true)}
 					type="button"
 				>
 					<img
 						alt={alt}
 						className={styles.image}
-						loading="lazy"
+						decoding="async"
 						onError={() => {
 							if (needsSignedImageUrl(url) && !retried) {
 								setRetried(true);
@@ -532,6 +535,10 @@ function ImagePart({ text }: DrawnProps) {
 								return;
 							}
 							setFailed(true);
+						}}
+						onLoad={() => setLoaded(true)}
+						ref={(el) => {
+							if (el !== null && el.complete && el.naturalHeight > 0) setLoaded(true);
 						}}
 						src={src}
 						style={objectFit === undefined ? undefined : { objectFit }}

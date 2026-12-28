@@ -1,0 +1,15 @@
+{
+	"name": "@ruddir/screenshot",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"description": "Stage macOS Zight screenshots into the active Pi Roam chat composer without auto-sending, with a quick On/Off toggle.",
+	"license": "MIT",
+	"keywords": ["pi-roam-plugin"],
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	}
+}

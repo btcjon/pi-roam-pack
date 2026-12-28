@@ -1,49 +1,80 @@
 # Pi Roam Starter Pack
 
-A sanitized, ready-to-share collection of **29 Pi Roam plugins**, **7 global agent skills**, and **operating standard + 3-model Council templates**.
+A sanitized, ready-to-share collection of **31 Pi Roam plugins**, **7 global agent skills**, and **operating standard + 3-model Council templates**.
 
 All personal identifiers, private domains, tailnet hostnames/IPs, client names, and credentials have been stripped or replaced with generic placeholders (`primary-host`, `pi.example.com`, `Owner`, `private-client`, `<YOUR_*_PROVIDER_ID>`).
 
-## 2-Minute Quick Start
+## Quick Start (Official Pi Roam Install)
+
+This repository uses Pi Roam's native multi-plugin layout (`package.json` declares `"chord": { "plugins": ["plugins/*"] }`), so Pi Roam installs, verifies, and tracks updates for the whole pack directly — no manual file copying required.
 
 ```bash
-# 1. Inspect everything included
-./install.sh --list
-
-# 2a. Install the core daily-driver set (12 plugins)
-./install.sh --core
-
-# 2b. Or install everything (all 29 plugins + 7 skills + templates)
-./install.sh --all
-
-# 3. Roll out to your running Pi Roam server
-pi-roam apply
+# Install the plugin pack on your running Pi Roam server
+pi-roam plugin install git:github.com/btcjon/pi-roam-pack
 ```
 
-> Existing plugins and skills are automatically backed up to `~/.config/pi/backups/starter-pack-<timestamp>/` before anything is replaced.
-> Your existing `~/.config/pi/AGENTS.md` is never overwritten (the starter copy is saved as `~/.config/pi/AGENTS.starter.md`).
+Or in the Pi Roam web UI: open **Plugins → Add plugin** and enter `git:github.com/btcjon/pi-roam-pack`.
+
+### Managing & Updating Plugins
+```bash
+# Check for upstream updates (read-only)
+pi-roam plugin check-updates
+
+# Pull and roll out updates
+pi-roam plugin update git:github.com/btcjon/pi-roam-pack
+
+# Turn individual plugins off or on without removing the pack
+pi-roam plugin off ruddir-connectors ruddir-telemetry
+pi-roam plugin on ruddir-canvas ruddir-screenshot
+```
+
+You can also pin a specific commit or tag with `git:github.com/btcjon/pi-roam-pack@<ref>`.
+
+> **Note:** On headless/non-interactive shells, pass `--yes` to `pi-roam plugin install`.
 
 ---
 
-## Included Plugins (29)
+## Optional: Skills & Templates (Not Plugins)
 
-### Core Daily Drivers (`--core`)
+Pi Roam manages plugins via `pi-roam plugin install`. If you also want the optional global **skills** (`~/.agents/skills/`) and **operating standard / Council templates** (`~/.config/pi/`), clone this repo and copy only what you want:
+
+```bash
+git clone https://github.com/btcjon/pi-roam-pack.git
+cd pi-roam-pack
+
+# Copy optional global skills
+mkdir -p ~/.agents/skills
+cp -r skills/* ~/.agents/skills/
+
+# Copy optional AGENTS.md template (never overwrites an existing AGENTS.md)
+[ -f ~/.config/pi/AGENTS.md ] || cp templates/AGENTS.md ~/.config/pi/AGENTS.md
+
+# Copy optional 3-model Council templates (fill in your own provider IDs)
+mkdir -p ~/.config/pi/council
+cp -n templates/council/*.md ~/.config/pi/council/
+```
+
+---
+
+## Included Plugins (31)
+
+### Core Daily Drivers
 | Plugin | Description |
 |---|---|
 | `offload-tasks` | Background subagents with queues, checks, and git worktrees |
-| `ruddir-genui` | Live native UI blocks in chat (`a2ui`, `openui`, `dsh-ui`) |
+| `ruddir-genui` | Live native UI blocks in chat (`a2ui`, `openui`, `dsh-ui`) with inline `Image(...)` + lightbox |
 | `ruddir-inbox` | Needs Me / Inbox decision cards with choices and text reply |
 | `ruddir-work` | Project Work board, Focus/Moving/Parked cards, and privacy zones |
-| `ruddir-composer-qol` | Live prompt-cache hit meter and composer QoL tweaks |
-| `ruddir-message-actions` | Quick actions toolbar on transcript messages |
-| `ruddir-selection-bar` | Inline action bar when selecting text in the transcript |
+| `ruddir-composer-qol` | Frameless prompt-cache hit meter (`⚡`) and search toggle (`🔍`) |
+| `ruddir-message-actions` | Quick actions toolbar on transcript messages (incl. `Reply` inline `QuoteChip`) |
+| `ruddir-selection-bar` | Inline action bar when selecting text in the transcript (incl. `Quote` inline `QuoteChip`) |
 | `ruddir-tab-copy` | One-click tab/URL/title copy shortcuts |
-| `ruddir-theme` | Refined visual theme and quiet UI polish |
+| `ruddir-theme` | Morphing 46px pill composer, Orb B2 stop indicator, scrollback fixes, and quiet footer |
 | `ruddir-rail` | Enhanced navigation rail and quick-jump controls |
 | `ruddir-checkpoints` | Lightweight session checkpoints and restore helpers |
 | `ruddir-auto-continue` | Auto-continue interrupted or stalled agent turns safely |
 
-### Safety, Telemetry & Operations (`--all`)
+### Safety, Telemetry & Operations
 | Plugin | Description |
 |---|---|
 | `ruddir-approvals` | Approval gate holding sends, deletes, spends, and access changes |
@@ -51,14 +82,16 @@ pi-roam apply
 | `ruddir-routines` | Scheduled daily/periodic routines for autonomous agents |
 | `ruddir-world` | Durable world context & memory card viewer |
 | `rcarmo-notify` | Pushover & HTTPS Web Push / webhook alerts with vault secrets |
-| `rcarmo-powertoys` | Opt-in UX enhancements (model allowlist, tool preview scrubber) |
+| `rcarmo-powertoys` | Opt-in UX enhancements (model allowlist, `(Ultra)` label shortener, tool preview scrubber) |
 | `rcarmo-subscriptions` | Provider subscription window, pacing, and prepaid credit meters |
 | `rcarmo-telemetry` | Remote Carbon TCP / VictoriaMetrics exporter and query tools |
 | `rcarmo-usage` | Local 30-day token/cost ledger & prompt-cache diagnostics |
 
-### Media, Publishing, Browser & Integrations (`--all`)
+### Design, Capture, Media, Browser & Integrations
 | Plugin | Description | Notes |
 |---|---|---|
+| `ruddir-canvas` | Blood Canvas HTML/CSS design canvas with `+ Import`, Inspector, and CSP-isolated artboards | Requires local `blood_canvasd` binary (`BLOOD_CANVASD_BIN` / `BLOOD_CANVASD_DATA`) |
+| `ruddir-screenshot` | Zight (`⇧⌘5`) screenshot staging into the active composer with inline On/Off footer toggle | Generates its own local `0600` token at `~/.config/pi/zight-to-pi.token` on first start |
 | `ruddir-browser` | Preview iframe + Aside remote-control browser panel | Configure your own Aside path/host if using remote SSH |
 | `ruddir-sites` | Publish self-contained HTML pages as shareable sites | Set your own `PUBLIC_ORIGIN` in `helpers.ts` |
 | `ruddir-studio` | Image, video, and speech generation studio + gallery | Bring your own media provider API keys |
@@ -76,7 +109,7 @@ pi-roam apply
 ---
 
 ## Included Skills (7)
-Installed to `~/.agents/skills/` when using `--all`:
+Located in `skills/` (copy to `~/.agents/skills/` if desired):
 - `blood` — Build, test, lint, and debug Blood language apps
 - `rea` — Local reverse engineering with REA
 - `refocusing` — Path-based refocus workflow for long-running sessions

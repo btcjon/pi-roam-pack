@@ -1,3 +1,61 @@
+/* Compact inline quote chip in the composer: crisp lines icon + truncated text, no verbose lead or curly quotes. */
+[data-composer-field] [data-chip-kind="quote"] {
+	max-width: min(100%, 42ch);
+	gap: 6px;
+	padding-inline: 8px 10px;
+	border: 1px solid var(--semantic-color-border-edge, var(--semantic-color-border-secondary));
+	border-radius: 7px;
+	background: color-mix(in oklab, var(--ruddir-raised, var(--semantic-color-background-canvas)) 88%, var(--semantic-color-text-primary) 10%);
+	color: var(--semantic-color-text-primary);
+}
+
+[data-composer-field] [data-chip-kind="quote"] > span:first-child {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	color: var(--semantic-color-text-secondary);
+}
+
+[data-composer-field] [data-chip-kind="quote"] > span:first-child svg {
+	display: none;
+}
+
+[data-composer-field] [data-chip-kind="quote"] > span:first-child::before {
+	content: "";
+	display: block;
+	width: 11px;
+	height: 9px;
+	background:
+		linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat,
+		linear-gradient(currentColor, currentColor) 0 50% / 100% 1.5px no-repeat,
+		linear-gradient(currentColor, currentColor) 0 100% / 65% 1.5px no-repeat;
+}
+
+[data-composer-field] [data-chip-kind="quote"] > span:has([aria-hidden="true"]) {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+[data-composer-field] [data-chip-kind="quote"] q {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+[data-composer-field] [data-chip-kind="quote"] q::before,
+[data-composer-field] [data-chip-kind="quote"] q::after {
+	content: none;
+}
+
 /* The composer's row for `below` parts keeps no room for the bar's empty anchor alone. */
 [data-composer-below]:not(:has(> * > :not([data-ruddir-selection-anchor]))) {
 	display: none;

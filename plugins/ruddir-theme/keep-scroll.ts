@@ -46,6 +46,7 @@ type Snapshot = {
 	lastUserInputAt: number;
 	lastMaxStep: number | undefined;
 	lastJumpToTopAt: number;
+	lastGrowthAt: number;
 	touchStartY: number | undefined;
 	seenRevealEntry: string | undefined;
 	allowRevealUntil: number;
@@ -247,6 +248,24 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 		snap.realignFrame = win.requestAnimationFrame(tick);
 	};
 
+	const hasRecentScrollInput = (snap: Snapshot): boolean =>
+		snap.lastUserInputAt > 0 && now() - snap.lastUserInputAt <= RESET_GUARD_MS;
+
+	const preserveAtEndOnGrowth = (scroller: HTMLElement, snap: Snapshot): boolean => {
+		if (!snap.atEnd || snap.pendingEndPin || isReversed(scroller) || hasRecentScrollInput(snap)) return false;
+		const t = now();
+		const grew = scroller.scrollHeight > snap.scrollHeight;
+		const recentGrowth = !grew && snap.lastGrowthAt > 0 && t - snap.lastGrowthAt <= RESET_GUARD_MS && fromEnd(scroller) > AT_END;
+		if (!grew && !recentGrowth) return false;
+		if (scroller.scrollTop < snap.scrollTop - AT_END) return false;
+		if (grew) snap.lastGrowthAt = t;
+		snap.scrollHeight = scroller.scrollHeight;
+		snap.clientHeight = scroller.clientHeight;
+		snap.scrollTop = scroller.scrollTop;
+		snap.fromStart = fromStart(scroller);
+		return true;
+	};
+
 	const isUnexpectedJump = (scroller: HTMLElement, snap: Snapshot): boolean => {
 		// Safari <27 column-reverse (`data-reversed`) scrollers have 0 at the end (handled by reparent/unhide restore)
 		// and never hit PlainList's `write(1)` path (`plain-list.tsx:378`, skipped when `s.fallback === true`).
@@ -358,12 +377,10 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 						} else if (isUnexpectedJump(scroller, snap)) {
 							if (restore(scroller, snap)) armRealign(scroller, snap);
 						} else if (!snap.pendingEndPin) {
-							// If pinned at end and content just grew before PlainList.pin() ran, keep `atEnd = true`
-							// while updating dimensions so a subsequent reset still restores to the new bottom.
-							if (snap.atEnd && scroller.scrollHeight > snap.scrollHeight && Math.abs(scroller.scrollTop - snap.scrollTop) <= AT_END) {
-								snap.scrollHeight = scroller.scrollHeight;
-								snap.clientHeight = scroller.clientHeight;
-							} else {
+							// If pinned at end and content just grew (e.g. async openui images) before PlainList.pin()
+							// ran — even if scroll anchoring nudged scrollTop forward — keep `atEnd = true` while updating
+							// dimensions so a subsequent reset still restores to the new bottom.
+							if (!preserveAtEndOnGrowth(scroller, snap)) {
 								capture(scroller, snap, win);
 							}
 						}
@@ -402,6 +419,7 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 			lastUserInputAt: 0,
 			lastMaxStep: undefined,
 			lastJumpToTopAt: 0,
+			lastGrowthAt: 0,
 			touchStartY: undefined,
 			seenRevealEntry: undefined,
 			allowRevealUntil: 0,
@@ -472,7 +490,26 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 			if (restore(target, snap)) armRealign(target, snap);
 			return;
 		}
+		if (preserveAtEndOnGrowth(target, snap)) return;
 		capture(target, snap, win);
+	};
+
+	const onMediaLoad = (event: Event) => {
+		const target = event.target;
+		if (!isElement(target, win) || target.tagName !== "IMG") return;
+		const scroller = target.closest<HTMLElement>(SCROLLER);
+		if (scroller === null) return;
+		const snap = snapshots.get(scroller);
+		if (snap === undefined || snap.hidden || isReversed(scroller)) return;
+		if (scroller.dataset.restoring !== undefined || scroller.dataset.scrollWanted !== undefined) return;
+		if (isUnexpectedJump(scroller, snap)) {
+			if (restore(scroller, snap)) armRealign(scroller, snap);
+			return;
+		}
+		if (preserveAtEndOnGrowth(scroller, snap)) {
+			// Guard the next few frames after an async image expands in case PlainList or the browser resets scrollTop.
+			armRealign(scroller, snap);
+		}
 	};
 
 	const onUserInput = (type: (typeof USER_INPUT)[number], event: Event) => {
@@ -601,6 +638,7 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 		});
 	}
 	doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
+	doc.addEventListener("load", onMediaLoad, { capture: true, passive: true });
 	const inputListeners = USER_INPUT.map((type) => [type, (event: Event) => onUserInput(type, event)] as const);
 	for (const [type, fn] of inputListeners) doc.addEventListener(type, fn, { capture: true, passive: true });
 
@@ -608,6 +646,7 @@ export function keepTranscriptScroll(doc: Document = document): () => void {
 		mutationObserver.disconnect();
 		resizeObserver?.disconnect();
 		doc.removeEventListener("scroll", onScroll, { capture: true });
+		doc.removeEventListener("load", onMediaLoad, { capture: true });
 		for (const [type, fn] of inputListeners) doc.removeEventListener(type, fn, { capture: true });
 		for (const scroller of tracked) {
 			const snap = snapshots.get(scroller);

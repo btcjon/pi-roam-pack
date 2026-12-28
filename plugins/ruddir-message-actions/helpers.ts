@@ -95,6 +95,40 @@ export function quoted(text: string): string {
 	return `${lines.join("\n")}\n\n`;
 }
 
+/** The native composer quote chip (`plugins/transcript/chips.tsx`), sent as a full Markdown blockquote on submit. */
+export type QuoteChip = {
+	readonly kind: "quote";
+	readonly id: string;
+	readonly label: string;
+	readonly text: string;
+};
+
+/** How many code points a quote chip shows before "…": sleek inline pill (~36–42 chars). */
+export const MAX_QUOTE_LABEL = 38;
+
+/** Single-line plain label truncated cleanly on code points with "…" (never inside a surrogate pair). */
+export function quoteLabel(text: string, max = MAX_QUOTE_LABEL): string {
+	const flat = text.replace(/\s+/g, " ").trim();
+	let end = 0;
+	let count = 0;
+	for (const point of flat) {
+		if (count === max) return `${flat.slice(0, end).trimEnd()}…`;
+		end += point.length;
+		count += 1;
+	}
+	return flat;
+}
+
+/** A truncated quote chip that preserves the full quoted text for submission and tooltip preview. */
+export function quoteChip(text: string, id: string): QuoteChip {
+	return { kind: "quote", id, label: quoteLabel(text), text: text.trim() };
+}
+
+/** Composer content for Reply: the inline truncated chip followed by a space. */
+export function quoteContent(text: string, id: string): readonly [QuoteChip, string] {
+	return [quoteChip(text, id), " "];
+}
+
 /** `markdown` as words to say: no markers, no code blocks or addresses, each line ending in a pause. */
 export function speechText(markdown: string): string {
 	const spoken: string[] = [];

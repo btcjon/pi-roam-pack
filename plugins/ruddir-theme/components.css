@@ -145,34 +145,115 @@
 		border-radius: var(--semantic-dimension-radius-large);
 	}
 
-	/* Stop, while the agent works: a round, quiet button, a solid stop glyph and a cyan ring. Fill and ring are the
-	 * button's `::before`; its fill is a plain disc, so turning the whole of it shows as the ring turning. The ring is even
-	 * and still unless motion is welcome. */
+	/* Stop, while the agent works: Orb B2 ("drift") from aicss.dev/components/orbs — three uniform circles
+	 * orbiting a 28px stage scaled into the 34px composer button slot, sharp at front and blurred at back.
+	 * Mapped onto `::before` (A), `::after` (B) and `> svg` (C). Hover / focus-visible reveals a crisp stop square. */
 	:where([data-composer-stop]) {
+		--orb-k: 1.2;
+		--orb-d: calc(7px * var(--orb-k));
+		--orb-r: calc(6.5px * var(--orb-k));
+		position: relative;
+		border: 0;
 		border-radius: var(--semantic-dimension-radius-full);
-		color: var(--semantic-color-icon-primary);
-	}
-
-	:where([data-composer-stop])::before {
-		--ruddir-stop-fill: var(--semantic-color-background-fill-secondary);
-		--ruddir-stop-ring: var(--semantic-color-background-fill-selected);
-		border: 1.5px solid var(--ruddir-stop-ring);
-		background: var(--ruddir-stop-fill);
+		background: transparent;
 		box-shadow: none;
+		color: var(--semantic-color-icon-primary);
+		cursor: pointer;
 	}
 
-	:where([data-composer-stop]:hover)::before {
-		--ruddir-stop-fill: var(--semantic-color-background-fill-secondary-hover);
-	}
-
-	:where([data-composer-stop]:active)::before {
-		--ruddir-stop-fill: var(--semantic-color-background-fill-secondary-active);
-	}
-
-	/* The icon is a hollow square: its box filled and cut to the square's outer edge makes it solid, its corners round. */
+	:where([data-composer-stop])::before,
+	:where([data-composer-stop])::after,
 	:where([data-composer-stop] > svg) {
+		position: absolute;
+		inset: auto;
+		left: 50%;
+		top: 50%;
+		width: var(--orb-d);
+		height: var(--orb-d);
+		margin: calc(var(--orb-d) / -2) 0 0 calc(var(--orb-d) / -2);
+		border: 0;
+		border-radius: 50%;
 		background: currentColor;
-		clip-path: inset(27.5% round 2px);
+		box-shadow: none;
+		pointer-events: none;
+		will-change: transform, opacity, filter;
+	}
+
+	/* Beat composer-morph.css's 34×34 `::before` pill rule (0,2,1) so Dot A stays orb-sized at rest. */
+	[data-composer-field] button[data-composer-stop]::before {
+		inline-size: var(--orb-d);
+		block-size: var(--orb-d);
+		border-radius: 50%;
+	}
+
+	:where([data-composer-stop])::before,
+	:where([data-composer-stop])::after {
+		content: "";
+	}
+
+	/* Hide the hollow square SVG paths so `> svg` renders as a solid Orb B2 dot at rest and stop square on hover. */
+	:where([data-composer-stop] > svg > *) {
+		opacity: 0;
+	}
+
+	/* Static 120° positions (also used when `prefers-reduced-motion: reduce` is active). */
+	:where([data-composer-stop])::before {
+		opacity: 1;
+		filter: blur(0);
+		transform: rotate(0deg) translateY(var(--orb-r)) scale(1);
+	}
+
+	:where([data-composer-stop])::after {
+		opacity: 0.44;
+		filter: blur(calc(1.7px * var(--orb-k)));
+		transform: rotate(120deg) translateY(var(--orb-r)) scale(0.76);
+	}
+
+	:where([data-composer-stop] > svg) {
+		opacity: 0.44;
+		filter: blur(calc(1.7px * var(--orb-k)));
+		transform: rotate(240deg) translateY(var(--orb-r)) scale(0.76);
+	}
+
+	/* Hover / focus-visible: quiet circular fill behind a crisp rounded stop square. */
+	:where([data-composer-stop]:hover, [data-composer-stop]:focus-visible)::before,
+	[data-composer-field] button[data-composer-stop]:where(:hover, :focus-visible)::before {
+		inset: 0;
+		left: 0;
+		top: 0;
+		width: auto;
+		height: auto;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		border-radius: var(--semantic-dimension-radius-full);
+		background: var(--semantic-color-background-fill-secondary-hover);
+		opacity: 1;
+		filter: none;
+		transform: none;
+		animation: none;
+	}
+
+	:where([data-composer-stop]:active)::before,
+	[data-composer-field] button[data-composer-stop]:active::before {
+		background: var(--semantic-color-background-fill-secondary-active);
+	}
+
+	:where([data-composer-stop]:hover, [data-composer-stop]:focus-visible)::after {
+		opacity: 0;
+		animation: none;
+	}
+
+	:where([data-composer-stop]:hover, [data-composer-stop]:focus-visible) > svg {
+		width: 11px;
+		height: 11px;
+		margin: -5.5px 0 0 -5.5px;
+		border-radius: 2.5px;
+		background: currentColor;
+		opacity: 1;
+		filter: none;
+		transform: none;
+		animation: none;
 	}
 
 	/* The working mark (transcript, session rows, subagents): a cyan beacon in place of the braille comet.
@@ -192,16 +273,19 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		:where([data-composer-stop])::before {
-			border-color: transparent;
-			background:
-				linear-gradient(var(--ruddir-stop-fill), var(--ruddir-stop-fill)) padding-box,
-				conic-gradient(
-					color-mix(in oklab, var(--ruddir-stop-ring) 22%, var(--ruddir-stop-fill)) 25%,
-					var(--ruddir-stop-ring) 92%,
-					color-mix(in oklab, var(--ruddir-stop-ring) 22%, var(--ruddir-stop-fill))
-				) border-box;
-			animation: ruddir-spin 1.4s linear infinite;
+		:where([data-composer-stop]:not(:hover, :focus-visible))::before {
+			animation: ruddir-orb-revolve 3.3s linear infinite both;
+			animation-delay: 0s;
+		}
+
+		:where([data-composer-stop]:not(:hover, :focus-visible))::after {
+			animation: ruddir-orb-revolve 3.3s linear infinite both;
+			animation-delay: -1.1s;
+		}
+
+		:where([data-composer-stop]:not(:hover, :focus-visible) > svg) {
+			animation: ruddir-orb-revolve 3.3s linear infinite both;
+			animation-delay: -2.2s;
 		}
 
 		:where([data-working][aria-hidden]) {
@@ -244,9 +328,35 @@
 	}
 }
 
-@keyframes ruddir-spin {
-	to {
-		rotate: 1turn;
+@keyframes ruddir-orb-revolve {
+	0% {
+		opacity: 1;
+		filter: blur(0);
+		transform: rotate(0deg) translateY(var(--orb-r)) scale(1);
+	}
+
+	25% {
+		opacity: 0.55;
+		filter: blur(calc(1.3px * var(--orb-k)));
+		transform: rotate(90deg) translateY(var(--orb-r)) scale(0.82);
+	}
+
+	50% {
+		opacity: 0.28;
+		filter: blur(calc(2.4px * var(--orb-k)));
+		transform: rotate(180deg) translateY(var(--orb-r)) scale(0.66);
+	}
+
+	75% {
+		opacity: 0.55;
+		filter: blur(calc(1.3px * var(--orb-k)));
+		transform: rotate(270deg) translateY(var(--orb-r)) scale(0.82);
+	}
+
+	100% {
+		opacity: 1;
+		filter: blur(0);
+		transform: rotate(360deg) translateY(var(--orb-r)) scale(1);
 	}
 }
 

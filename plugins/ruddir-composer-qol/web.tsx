@@ -136,11 +136,9 @@ function CacheMeterBadge({ session, conversation }: { readonly session: SessionI
 				title={title}
 				type="button"
 			>
-				<span className="qol-cache-desktop-only qol-cache-uncached">{formatTokens(sessionStats.uncached)}</span>
-				<span aria-hidden className="qol-cache-desktop-only qol-cache-bolt">
+				<span aria-hidden className="qol-cache-bolt">
 					⚡
 				</span>
-				<span className="qol-cache-desktop-only qol-cache-cached">{formatTokens(sessionStats.cacheRead)}</span>
 				<span className="qol-cache-rate">{formatHitRate(sessionStats.hitRate)}</span>
 			</Popover.Trigger>
 			<Popover.Portal>

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.canvas",
+	"version": "0.1.0",
+	"title": "Blood Canvas",
+	"description": "Infinite pan/zoom HTML/CSS design canvas backed by the single-binary Blood 0.0.24 blood-canvasd engine with Paper-compatible MCP tools.",
+	"icon": "view_agenda",
+	"requires": ["pi.harness", "pi.sessions", "pi.transcript"]
+}

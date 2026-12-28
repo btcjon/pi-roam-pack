@@ -200,10 +200,9 @@ export function PowertoysHold({ onTimingMenuChange }: { readonly onTimingMenuCha
 		systemMetersHold.kind === "ready"
 			? readPreferenceValue(SystemMetersPreference, systemMetersHold.held.data.current)
 			: SystemMetersPreference.default;
-	const resizeEnabled =
-		resizeHold.kind === "ready"
-			? readPreferenceValue(ComposerResizePreference, resizeHold.held.data.current)
-			: ComposerResizePreference.default;
+	// Disabled permanently: conflicts with ruddir-theme's 46px morphing pill composer.
+	const resizeEnabled = false;
+	void resizeHold;
 	const hideInviteEnabled =
 		hideInviteHold.kind === "ready"
 			? readPreferenceValue(HideInvitePreference, hideInviteHold.held.data.current)

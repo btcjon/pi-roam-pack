@@ -17,6 +17,42 @@ export function messageOf(text: string, prompt: string): string {
 	return quoted(text) + prompt.trim();
 }
 
+/** The native composer quote chip (`plugins/transcript/chips.tsx`), sent as a full Markdown blockquote on submit. */
+export type QuoteChip = {
+	readonly kind: "quote";
+	readonly id: string;
+	readonly label: string;
+	readonly text: string;
+};
+
+/** How many code points a quote chip shows before "…": sleek inline pill (~36–42 chars). */
+export const MAX_QUOTE_LABEL = 38;
+
+/** Single-line plain label truncated cleanly on code points with "…" (never inside a surrogate pair). */
+export function quoteLabel(text: string, max = MAX_QUOTE_LABEL): string {
+	const flat = text.replace(/\s+/g, " ").trim();
+	let end = 0;
+	let count = 0;
+	for (const point of flat) {
+		if (count === max) return `${flat.slice(0, end).trimEnd()}…`;
+		end += point.length;
+		count += 1;
+	}
+	return flat;
+}
+
+/** A truncated quote chip that preserves the full quoted text for submission and tooltip preview. */
+export function quoteChip(text: string, id: string): QuoteChip {
+	return { kind: "quote", id, label: quoteLabel(text), text: text.trim() };
+}
+
+/** Composer content for Quote: the inline truncated chip, followed by a space (and optional typed note). */
+export function quoteContent(text: string, id: string, note = ""): readonly (string | QuoteChip)[] {
+	const chip = quoteChip(text, id);
+	const trimmed = note.trim();
+	return trimmed === "" ? [chip, " "] : [chip, ` ${trimmed} `];
+}
+
 /** The note Queue note adds to the draft: the quote, what was typed about it, and room for the next one. */
 export function noteOf(text: string, note: string): string {
 	return quoted(text) + (note.trim() === "" ? "" : `${note.trim()}\n\n`);

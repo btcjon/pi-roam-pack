@@ -1,0 +1,16 @@
+{
+	"name": "pi-roam-pack",
+	"version": "1.1.0",
+	"private": true,
+	"description": "Sanitized collection of Pi Roam plugins, skills, and operating templates.",
+	"license": "MIT",
+	"repository": "github:btcjon/pi-roam-pack",
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"chord": {
+		"plugins": [
+			"plugins/*"
+		]
+	}
+}

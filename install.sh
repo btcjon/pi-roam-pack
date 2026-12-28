@@ -40,6 +40,7 @@ describe_plugin() {
     ruddir-approvals)       echo "Rule 2 approval gate holding sends, deletes, spends, and access changes" ;;
     ruddir-auto-continue)   echo "Auto-continue interrupted or stalled agent turns safely" ;;
     ruddir-browser)         echo "Embedded preview iframe + Aside remote-control browser panel" ;;
+    ruddir-canvas)          echo "Blood Canvas HTML/CSS design canvas with + Import, Inspector, and CSP fixes" ;;
     ruddir-checkpoints)     echo "Lightweight session checkpoints and restore helpers" ;;
     ruddir-cockpit)         echo "Live host telemetry, Burn Guard pacing, and cockpit dashboard" ;;
     ruddir-composer-qol)    echo "Live prompt-cache hit meter and composer quality-of-life tweaks" ;;
@@ -49,6 +50,7 @@ describe_plugin() {
     ruddir-message-actions) echo "Quick actions toolbar on transcript messages" ;;
     ruddir-rail)            echo "Enhanced navigation rail and quick-jump controls" ;;
     ruddir-routines)        echo "Scheduled daily/periodic routines for autonomous agents" ;;
+    ruddir-screenshot)      echo "Zight (⇧⌘5) screenshot staging with inline On/Off composer toggle" ;;
     ruddir-selection-bar)   echo "Inline action bar when selecting text in the transcript" ;;
     ruddir-sites)           echo "Publish self-contained HTML pages as lightweight shareable sites" ;;
     ruddir-studio)          echo "Image, video, and speech generation studio + searchable gallery" ;;

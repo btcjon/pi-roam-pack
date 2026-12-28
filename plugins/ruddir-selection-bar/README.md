@@ -8,9 +8,8 @@ Select text in a reply and one slim pill shows below it:
 | --- | --- |
 | Type, then **Enter** | Sends the quote and your words at once |
 | **Explain**, **Improve** | Sends the quote with that request at once |
-| **Quote** | Puts the quote into the composer and focuses it, for a longer reply |
-| **›** | Copy, Why?, Challenge (both send at once), Queue note |
-| **Queue note** | Adds the quote, and what you typed, to the composer without sending; add as many as you like |
+| **Quote** | Inserts a sleek inline truncated quote chip into the composer (preserving the full text on submit) and focuses it |
+| **›** | Copy, Why?, Challenge (both send at once) |
 
 Escape or a click outside closes it.
 

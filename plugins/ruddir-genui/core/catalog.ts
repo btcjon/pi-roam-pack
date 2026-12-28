@@ -104,7 +104,7 @@ export const CATALOG: Readonly<Record<string, Spec>> = {
 	Copy: spec("text!:text label:text"),
 	Image: spec(
 		"url!:text description:text caption:text fit:text variant:text",
-		"inline image with click-to-zoom lightbox; accepts local paths (/home/dev/work/…, /tmp/…), data:image/…, or https:// URLs (.png, .jpg, .jpeg, .webp, .gif)",
+		"inline image with click-to-zoom lightbox; accepts local paths under configured allowed roots, data:image/…, or https:// URLs (.png, .jpg, .jpeg, .webp, .gif)",
 	),
 	Icon: spec("name!:any label:text tone:text size:number"),
 	Video: spec("url!:text description:text posterUrl:text"),

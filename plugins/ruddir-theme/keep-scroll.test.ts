@@ -981,6 +981,44 @@ describe("keepTranscriptScroll", () => {
 		stop();
 	});
 
+	it("keeps atEnd and blocks scroll-to-top across 3 async openui image loads (+1800px) even with scroll-anchoring nudges", async () => {
+		const { doc, flushMicrotasks, flushRaf, fireResize, buildTranscript } = createFakeBrowser();
+		const { scroller, rows } = buildTranscript(50, 100, 800);
+		const content = scroller.firstElementChild!;
+		const stop = keepTranscriptScroll(doc as unknown as Document);
+
+		// User is pinned at the bottom (scrollHeight=5000, clientHeight=800, scrollTop=4200).
+		scroller.scrollTop = 4200;
+		doc.dispatch("scroll", scroller);
+
+		// 3 tall openui images load asynchronously (+600px each = +1800px total -> scrollHeight=6800).
+		// Simulate slight forward scroll-anchoring nudge and scroll event firing before PlainList.pin().
+		const img = doc.createElement();
+		(img as unknown as { tagName: string }).tagName = "IMG";
+		rows[49]!.append(img);
+
+		for (let i = 1; i <= 3; i++) {
+			scroller.scrollHeight += 600;
+			scroller.scrollTop += 12; // scroll-anchoring nudge > AT_END
+			fireResize(content);
+			doc.dispatch("scroll", scroller);
+			doc.dispatch("load", img);
+		}
+
+		// Now the browser / PlainList tries to reset scrollTop to 1 on the next frame.
+		scroller.scrollTop = 1;
+		doc.dispatch("scroll", scroller);
+		assert.equal(scroller.scrollTop, 6000, "must snap back to new bottom (6800 - 800), never to top");
+
+		// A delayed reset to 0 during realign frames is also caught.
+		scroller.scrollTop = 0;
+		flushRaf();
+		assert.equal(scroller.scrollTop, 6000, "delayed reset to 0 after async image loads must snap back to bottom");
+
+		await flushMicrotasks();
+		stop();
+	});
+
 	it("cleans up observers and listeners on stop()", async () => {
 		const { doc, flushMicrotasks, buildTranscript } = createFakeBrowser();
 		const { root, paneElement, scroller } = buildTranscript(40, 100, 600);

@@ -567,6 +567,14 @@ function LevelText({ level }: { readonly level: ThinkingLevel }) {
 	);
 }
 
+function shortenProviderLabel(label: string): string {
+	return label
+		.replace(/^Google AI Ultra plan$/i, "Ultra")
+		.replace(/^Anthropic Claude plan$/i, "Claude")
+		.replace(/^OpenAI Codex plan$/i, "Codex")
+		.replace(/\s+plan$/i, "");
+}
+
 function ModelLabel({
 	value,
 	chosen,
@@ -593,7 +601,7 @@ function ModelLabel({
 	return (
 		<span className={variant === "rows" ? styles.rowLabel : styles.modelLabel}>
 			<ModelName>{chosen.model.name}</ModelName>
-			<span className={styles.modelProvider}>({chosen.providerLabel})</span>
+			<span className={styles.modelProvider}>({shortenProviderLabel(chosen.providerLabel)})</span>
 		</span>
 	);
 }

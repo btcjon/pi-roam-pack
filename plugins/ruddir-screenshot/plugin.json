@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ruddir.screenshot",
+	"version": "0.1.0",
+	"title": "Zight Screenshot Staging",
+	"description": "Stage macOS Zight screenshots into the active Pi Roam chat composer without auto-sending, with a quick On/Off toggle.",
+	"icon": "image",
+	"requires": ["pi.sessions", "pi.transcript"]
+}

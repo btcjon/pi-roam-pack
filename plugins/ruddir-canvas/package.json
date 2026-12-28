@@ -1,0 +1,18 @@
+{
+	"name": "@ruddir/canvas",
+	"version": "0.1.0",
+	"description": "Infinite pan/zoom HTML/CSS design canvas backed by the single-binary Blood 0.0.24 blood-canvasd engine with Paper-compatible MCP tools.",
+	"license": "MIT",
+	"keywords": ["pi-roam-plugin"],
+	"type": "module",
+	"private": true,
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.12.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "^1.12.0"
+	}
+}

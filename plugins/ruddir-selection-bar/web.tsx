@@ -21,7 +21,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { messageOf, noteOf, place, PROMPTS, quoted } from "./bar.ts";
+import { messageOf, place, PROMPTS, type QuoteChip, quoteContent } from "./bar.ts";
 import { selectionBarPlugin } from "./plugin.ts";
 import { clearSelection, keepPainted, sameSelection, type Selected, watchSelection } from "./selection.ts";
 import "./selection-bar.css";
@@ -44,7 +44,7 @@ const NO_READ = [] as const;
 const ARCHIVED = ["archived"] as const;
 
 function SelectionBar({ session, conversation }: { readonly session: Session; readonly conversation: Conversation }) {
-	const composer = Composer.useActions();
+	const composer = Composer.useActions<QuoteChip>();
 	const [scope, setScope] = useState<HTMLElement | null>(null);
 	const anchor = useCallback(
 		(element: HTMLElement | null) => setScope(element?.closest<HTMLElement>("[data-attach-drop]") ?? null),
@@ -92,7 +92,8 @@ function SelectionBar({ session, conversation }: { readonly session: Session; re
 				<Bar
 					add={(text) => composer.insert(text, { at: "end", startLine: true })}
 					close={() => setShown((now) => (now === shown ? undefined : now))}
-					focusComposer={() => composer.focus()}
+					focusComposer={() => composer.focus({ at: "caret" })}
+					insertQuote={(content) => composer.insert(content, { at: "caret", space: true })}
 					key={shown.serial}
 					scope={scope}
 					selected={shown.selected}
@@ -108,6 +109,7 @@ type BarProps = {
 	readonly selected: Selected;
 	readonly send: (text: string, requestId: string) => Promise<string | undefined>;
 	readonly add: (text: string) => void;
+	readonly insertQuote: (content: readonly (string | QuoteChip)[]) => void;
 	readonly focusComposer: () => void;
 	readonly close: () => void;
 };
@@ -115,7 +117,7 @@ type BarProps = {
 /** A message on its way or refused; a retry has the same id, so it is taken once. */
 type Sending = { readonly text: string; readonly requestId: string; readonly error?: string };
 
-function Bar({ scope, selected, send, add, focusComposer, close }: BarProps) {
+function Bar({ scope, selected, send, add, insertQuote, focusComposer, close }: BarProps) {
 	const bar = useRef<HTMLDivElement>(null);
 	const [typed, setTyped] = useState("");
 	const [more, setMore] = useState(false);
@@ -215,13 +217,13 @@ function Bar({ scope, selected, send, add, focusComposer, close }: BarProps) {
 	}
 	const ask = (prompt: string) => void deliver({ text: messageOf(text, prompt), requestId: uuidv7() });
 	function quote() {
-		add(quoted(text));
+		insertQuote(quoteContent(text, `quote:${uuidv7()}`));
 		clearSelection();
 		close();
 		focusComposer();
 	}
 	function queue() {
-		add(noteOf(text, typed));
+		insertQuote(quoteContent(text, `quote:${uuidv7()}`, typed));
 		dismiss();
 	}
 	async function copy() {
@@ -276,8 +278,6 @@ function Bar({ scope, selected, send, add, focusComposer, close }: BarProps) {
 					<>
 						{more ? (
 							<div>
-								<Press onPress={quote}>Quote</Press>
-								<i />
 								<Press onPress={copy}>{copyFailed ? "Copy blocked" : "Copy"}</Press>
 								<i />
 								<Press onPress={() => ask(PROMPTS.why)}>Why?</Press>
@@ -288,7 +288,7 @@ function Bar({ scope, selected, send, add, focusComposer, close }: BarProps) {
 						) : (
 							<i />
 						)}
-						<Press onPress={queue}>Add to chat</Press>
+						<Press onPress={queue}>Quote</Press>
 						<Press label="Send" look="send" onPress={() => ask(typed)}>
 							<svg aria-hidden="true" viewBox="0 0 20 20">
 								<path d="M10 15.5v-11M5.7 8.8 10 4.5l4.3 4.3" />
@@ -313,9 +313,6 @@ function Bar({ scope, selected, send, add, focusComposer, close }: BarProps) {
 								<Press onPress={() => ask(PROMPTS.why)}>Why?</Press>
 								<i />
 								<Press onPress={() => ask(PROMPTS.challenge)}>Challenge</Press>
-								<i />
-								<Press onPress={queue}>Add to chat</Press>
-								<i />
 							</div>
 						) : null}
 					</>

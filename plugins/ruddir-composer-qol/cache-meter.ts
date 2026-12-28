@@ -116,9 +116,9 @@ export function formatHitRate(rate: number | null): string {
 	return `${Math.round(clamped * 100)}%`;
 }
 
-/** Formats the desktop inline pill label, e.g. `15k ⚡ 1.67M · 99%`. */
+/** Formats the desktop inline pill label, e.g. `⚡ 96%`. */
 export function formatDesktopMeterLabel(stats: CacheStats): string {
-	return `${formatTokens(stats.uncached)} ⚡ ${formatTokens(stats.cacheRead)}`;
+	return `⚡ ${formatHitRate(stats.hitRate)}`;
 }
 
 /** Formats the exact integer count with grouping for hover titles. */
@@ -129,11 +129,11 @@ export function formatExactTokens(tokens: number): string {
 /** Formats a concise tooltip summary showing session and optional last-turn stats. */
 export function formatMeterTitle(session: CacheStats, lastTurn: CacheStats | null): string {
 	const lines = [
-		`Session cache: ${formatHitRate(session.hitRate)} hit (${formatExactTokens(session.cacheRead)} read / ${formatExactTokens(session.uncached)} uncached)`,
+		`Session cache: ${formatTokens(session.uncached)} uncached · ${formatTokens(session.cacheRead)} cached (${formatHitRate(session.hitRate)} hit)`,
 	];
 	if (lastTurn && lastTurn.totalPrompt > 0) {
 		lines.push(
-			`Last turn: ${formatHitRate(lastTurn.hitRate)} hit (${formatExactTokens(lastTurn.cacheRead)} read / ${formatExactTokens(lastTurn.uncached)} uncached)`,
+			`Last turn: ${formatTokens(lastTurn.uncached)} uncached · ${formatTokens(lastTurn.cacheRead)} cached (${formatHitRate(lastTurn.hitRate)} hit)`,
 		);
 	}
 	return lines.join("\n");

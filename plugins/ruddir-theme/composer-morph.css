@@ -1,0 +1,285 @@
+/* Sleek morphing chat composer:
+ * - Default (empty / single line, no chips): compact horizontal capsule pill (`border-radius: 999px`) with `+` on the
+ *   left, `Message Mia` vertically centered in the middle, and voice/send circular buttons inline on the right.
+ * - Expanded (`data-composer-expanded="true"`, set by `composer-morph.ts`): rounded card (`border-radius: 20px`) with
+ *   the prompt growing naturally on top and `+` (left) + voice/send (right) docked along the bottom row.
+ * - Quiet footer row (`[data-composer-footer]`): calm opacity at rest, brightening on hover/focus-within. */
+
+@media (forced-colors: none) {
+	/* Shared frame look (both states). */
+	[data-composer-field] {
+		--composer-prompt-padding: 6px;
+		background: var(--semantic-color-background-fill-secondary);
+		border: 1px solid color-mix(in oklab, var(--semantic-color-text-primary) 13%, transparent);
+		box-shadow: 0 1px 3px oklch(0% 0 0 / 0.14);
+	}
+
+	[data-composer-field]:focus-within {
+		border-color: color-mix(in oklab, var(--semantic-color-text-primary) 24%, transparent);
+		box-shadow: 0 1px 4px oklch(0% 0 0 / 0.18);
+	}
+
+	/* ===================================================================== */
+	/* 1. Single-line / Empty state: compact horizontal capsule pill         */
+	/* ===================================================================== */
+	[data-composer-field]:not([data-composer-expanded="true"]) {
+		--ruddir-pill-inner-size: 34px;
+		display: flex !important;
+		flex-direction: row !important;
+		align-items: center !important;
+		gap: 8px !important;
+		padding: 5px 6px !important;
+		border-radius: 999px !important;
+		min-block-size: 46px !important;
+		block-size: 46px;
+	}
+
+	/* Flatten controls wrapper so `+` and right-side buttons share the pill row with the prompt. */
+	[data-composer-field]:not([data-composer-expanded="true"]) > [class*="composer-module_controls"] {
+		display: contents;
+	}
+
+	/* Left: `+` attach button. */
+	[data-composer-field]:not([data-composer-expanded="true"]) [data-composer-attach] {
+		order: -1;
+		flex: none;
+		margin-inline-end: 0;
+	}
+
+	/* Hide PowerToys top drag handle and override saved resize height in 1-line pill mode. */
+	[data-composer-field]:not([data-composer-expanded="true"]) [data-powertoys-composer-handle] {
+		display: none !important;
+	}
+
+	[data-composer-field][data-powertoys-resized]:not([data-composer-expanded="true"]) > :has([data-message]) {
+		block-size: var(--ruddir-pill-inner-size) !important;
+		min-block-size: var(--ruddir-pill-inner-size) !important;
+		max-block-size: var(--ruddir-pill-inner-size) !important;
+	}
+
+	[data-composer-field][data-powertoys-resized]:not([data-composer-expanded="true"]) [data-message] {
+		min-block-size: var(--ruddir-pill-inner-size) !important;
+		padding-block: 0 !important;
+		line-height: var(--ruddir-pill-inner-size) !important;
+	}
+
+	/* Middle: full-height prompt scroll area (no phantom scrollbar row height, normal block flow for native caret). */
+	[data-composer-field]:not([data-composer-expanded="true"]) > [class*="composer-module_scroll"] {
+		order: 0;
+		position: relative;
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		min-block-size: 0;
+		padding: 0;
+		margin: 0;
+		cursor: text;
+	}
+
+	[data-composer-field]:not([data-composer-expanded="true"]) [class*="scroll-area-module_viewport"],
+	[data-composer-field]:not([data-composer-expanded="true"]) [class*="composer-module_scrollContent"] {
+		display: block;
+		inline-size: 100%;
+		min-inline-size: 0;
+		min-block-size: 0;
+		padding: 0;
+		margin: 0;
+	}
+
+	[data-composer-field]:not([data-composer-expanded="true"]) [class*="scroll-area-module_scrollbar"] {
+		display: none;
+	}
+
+	[data-composer-field]:not([data-composer-expanded="true"]) [class*="composer-module_prompt"] {
+		--composer-prompt-padding: 0px;
+		box-sizing: border-box;
+		display: block;
+		inline-size: 100%;
+		min-block-size: var(--ruddir-pill-inner-size);
+		padding-block: 0;
+		padding-inline: 6px;
+		margin: 0;
+		font: var(--semantic-typography-ui-primary);
+		line-height: var(--ruddir-pill-inner-size);
+		letter-spacing: normal;
+		word-spacing: normal;
+		white-space: pre-wrap;
+	}
+
+	[data-composer-field]:not([data-composer-expanded="true"])
+		[class*="composer-module_prompt"][data-empty]:not([data-composing])::before {
+		inset-inline: 6px;
+		inset-block: 0;
+		translate: none;
+		font: inherit;
+		letter-spacing: normal;
+		word-spacing: normal;
+		line-height: var(--ruddir-pill-inner-size);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		pointer-events: none;
+	}
+
+	/* Right: all remaining controls (chat toggle, voice/extension buttons, send/stop). */
+	[data-composer-field]:not([data-composer-expanded="true"])
+		> [class*="composer-module_controls"]
+		> :not([data-composer-attach], [hidden], input[type="file"]) {
+		order: 1;
+		flex: none;
+	}
+
+	/* Keep any `.entry` button wrapper (`display: contents`) children ordered on the right too. */
+	[data-composer-field]:not([data-composer-expanded="true"])
+		> [class*="composer-module_controls"]
+		button:not([data-composer-attach]),
+	[data-composer-field]:not([data-composer-expanded="true"])
+		> [class*="composer-module_controls"]
+		[role="button"]:not([data-composer-attach]) {
+		order: 1;
+		flex: none;
+	}
+
+	[data-composer-field]:not([data-composer-expanded="true"]) [class*="chatToggle"] {
+		margin-inline-end: 0;
+	}
+
+	/* ===================================================================== */
+	/* 2. Multi-line / Chips state: expanded rounded card                    */
+	/* ===================================================================== */
+	[data-composer-field][data-composer-expanded="true"] {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+		padding: 10px 10px 8px 10px;
+		border-radius: 20px;
+	}
+
+	[data-composer-field][data-composer-expanded="true"] > [class*="composer-module_scroll"] {
+		flex: 0 1 auto;
+		inline-size: 100%;
+		min-inline-size: 0;
+		margin-inline: 0;
+	}
+
+	[data-composer-field][data-composer-expanded="true"] [class*="composer-module_prompt"] {
+		--composer-prompt-padding: 4px;
+		padding-block: 4px 2px;
+		padding-inline: 8px;
+		min-block-size: calc(1lh + 6px);
+		font: var(--semantic-typography-ui-primary);
+		letter-spacing: normal;
+		word-spacing: normal;
+		line-height: 1.45;
+	}
+
+	[data-composer-field][data-composer-expanded="true"]
+		[class*="composer-module_prompt"][data-empty]:not([data-composing])::before {
+		inset-inline: 8px;
+		font: inherit;
+		letter-spacing: normal;
+		word-spacing: normal;
+	}
+
+	[data-composer-field][data-composer-expanded="true"] > [class*="composer-module_controls"] {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 6px;
+		min-inline-size: 0;
+		padding: 0;
+		margin: 0;
+	}
+
+	/* ===================================================================== */
+	/* 3. Circular buttons inside the composer (matching target screenshots) */
+	/* ===================================================================== */
+	[data-composer-field] [class*="icon-button-module_root"] {
+		border-radius: 999px;
+		inline-size: 34px;
+		block-size: 34px;
+		flex: none;
+	}
+
+	[data-composer-field] [class*="icon-button-module_root"]::before {
+		inline-size: 34px;
+		block-size: 34px;
+		border-radius: 999px;
+	}
+
+	/* Subtle circular tinted fill for `+` and secondary icon buttons (voice, chat toggle, etc.). */
+	[data-composer-field] [class*="icon-button-module_root"]:not([data-composer-send], [data-composer-stop])::before {
+		--icon-button-fill: color-mix(in oklab, var(--semantic-color-text-primary) 8%, transparent);
+		--icon-button-fill-hover: color-mix(in oklab, var(--semantic-color-text-primary) 14%, transparent);
+		--icon-button-fill-active: color-mix(in oklab, var(--semantic-color-text-primary) 19%, transparent);
+	}
+
+	/* Solid white/inverse circle with dark upward arrow for Send (Stop keeps its cyan ring in components.css). */
+	[data-composer-field] [data-composer-send] {
+		color: var(--semantic-color-text-on-inverse-fill);
+	}
+
+	[data-composer-field] [data-composer-send]::before {
+		--icon-button-fill: var(--semantic-color-background-fill-inverse);
+		--icon-button-fill-hover: var(--semantic-color-background-fill-inverse-hover);
+		--icon-button-fill-active: var(--semantic-color-background-fill-inverse-active);
+		box-shadow: 0 1px 2px oklch(0% 0 0 / 0.16);
+	}
+
+	/* Keep the empty/disabled send circle recognizable without pretending it is clickable. */
+	[data-composer-field] [data-composer-send][data-disabled] {
+		opacity: 0.72;
+	}
+
+	/* Mobile / iPhone (<= 420px): keep pill sleek and prevent horizontal overflow. */
+	@media (max-width: 420px) {
+		[data-composer-field]:not([data-composer-expanded="true"]) {
+			--ruddir-pill-inner-size: 32px;
+			gap: 4px;
+			padding: 5px 6px;
+			min-block-size: 44px;
+			block-size: 44px;
+		}
+
+		[data-composer-field] [class*="icon-button-module_root"],
+		[data-composer-field] [class*="icon-button-module_root"]::before {
+			inline-size: 32px;
+			block-size: 32px;
+		}
+
+		[data-composer-field]:not([data-composer-expanded="true"]) [class*="composer-module_prompt"] {
+			padding-inline: 4px;
+		}
+
+		[data-composer-field]:not([data-composer-expanded="true"])
+			[class*="composer-module_prompt"][data-empty]:not([data-composing])::before {
+			inset-inline: 4px;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-composer-field] {
+			transition:
+				border-radius 160ms ease,
+				border-color var(--semantic-transition-feedback),
+				background-color var(--semantic-transition-feedback);
+		}
+	}
+
+	/* ===================================================================== */
+	/* 4. Quiet footer row (dims at rest, full contrast on hover/focus)      */
+	/* ===================================================================== */
+	[data-composer-footer] {
+		opacity: 0.68;
+		transition: opacity 150ms ease;
+	}
+
+	[data-composer-footer]:hover,
+	[data-composer-footer]:focus-within {
+		opacity: 1;
+	}
+}

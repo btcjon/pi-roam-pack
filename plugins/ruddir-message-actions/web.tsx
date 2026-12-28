@@ -14,6 +14,7 @@ import {
 	sessionOf,
 	str,
 	Translations,
+	uuidv7,
 } from "@earendil-works/pi-roam/v1";
 import { type ConversationKey, inputAuthor, saidParts } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation, ChatEntry, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -58,6 +59,8 @@ import {
 	messageAt,
 	PANE_MARK,
 	placeBar,
+	type QuoteChip,
+	quoteContent,
 	quoted,
 	REACTIONS,
 	SELECTORS,
@@ -152,7 +155,7 @@ function useMarksShown(part: string): void {
 
 function Bar({ session, conversation, pane }: At & { readonly pane: HTMLElement }) {
 	const { t } = useMessages(messages);
-	const composer = Composer.useActions();
+	const composer = Composer.useActions<QuoteChip>();
 	const part = `${session}/${conversation}`;
 	const [marks, setMarks] = usePageSlot(Marks, part);
 	const bar = useRef<HTMLDivElement>(null);
@@ -189,7 +192,7 @@ function Bar({ session, conversation, pane }: At & { readonly pane: HTMLElement 
 	};
 	const reply = () =>
 		withText((text) => {
-			composer.insert(quoted(text), { startLine: true });
+			composer.insert(quoteContent(text, `quote:${uuidv7()}`), { at: "caret", space: true });
 			composer.focus({ at: "caret" });
 		});
 	const copy = () =>

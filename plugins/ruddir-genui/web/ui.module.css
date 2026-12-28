@@ -564,15 +564,29 @@
 	min-inline-size: 0;
 }
 
+.imagePlaceholder {
+	display: block;
+	inline-size: 100%;
+	min-block-size: 200px;
+	border-radius: 10px;
+	background: var(--semantic-color-background-fill-secondary);
+}
+
 .imageButton {
 	display: block;
 	inline-size: 100%;
+	overflow: hidden;
 	padding: 0;
 	border: 0;
 	border-radius: 10px;
 	background: none;
 	cursor: zoom-in;
 	text-align: start;
+}
+
+.imageButton[data-loading] {
+	min-block-size: 200px;
+	background: var(--semantic-color-background-fill-secondary);
 }
 
 .imageButton:focus-visible {

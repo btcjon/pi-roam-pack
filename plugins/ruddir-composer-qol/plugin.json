@@ -1,6 +1,6 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "example.composer-qol",
+	"name": "ruddir.composer-qol",
 	"version": "0.1.0",
 	"title": "Composer QoL",
 	"description": "Live prompt-cache hit meter (uncached / cached tokens + hit % on desktop and mobile), Ctrl+S / Cmd+Shift+S / tap draft stash & restore, and Cmd/Ctrl+Shift+F in-chat search + per-conversation bookmarks.",

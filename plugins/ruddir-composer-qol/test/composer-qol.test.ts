@@ -98,11 +98,11 @@ describe("cache-meter", () => {
 		assert.equal(formatHitRate(1.5), "100%");
 
 		const session = computeCacheStats({ input: 10_000, cacheRead: 1_670_000, cacheWrite: 5_000, output: 4_000 });
-		assert.equal(formatDesktopMeterLabel(session), "15k ⚡ 1.67M");
+		assert.equal(formatDesktopMeterLabel(session), "⚡ 99%");
 		const last = computeCacheStats({ input: 500, cacheRead: 4500, cacheWrite: 0, output: 100 });
 		const title = formatMeterTitle(session, last);
-		assert.match(title, /Session cache: 99% hit/);
-		assert.match(title, /Last turn: 90% hit/);
+		assert.match(title, /15k uncached · 1\.67M cached \(99% hit\)/);
+		assert.match(title, /Last turn: 500 uncached · 4\.5k cached \(90% hit\)/);
 	});
 });
 

@@ -17,7 +17,7 @@ it("leaves every other message alone", () => {
 		"[External Bot · Grok]\nHello",
 		"[Ruddir Work Dispatch · W-12]",
 		'Answer to your question "Blue?":\nYes',
-		"Approved by Owner.",
+		"Approved by Jon.",
 	])
 		assert.ok(!isNote(text), text);
 });

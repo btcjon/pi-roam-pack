@@ -12,8 +12,8 @@ export const ALLOWED_IMAGE_EXTENSIONS: Readonly<Record<string, string>> = {
 	".gif": "image/gif",
 };
 
-/** Allowed root directories on primary-host for local inline images. Every entry ends with `/`. */
-export const ALLOWED_IMAGE_ROOTS: readonly string[] = ["/home/dev/work/", "/tmp/", "/home/dev/.local/share/pi/"];
+/** Allowed root directories on the host for local inline images. Every entry ends with `/`. */
+export const ALLOWED_IMAGE_ROOTS: readonly string[] = ["/home/user/work/", "/home/user/.local/share/pi/"];
 
 const BLOCKED_SEGMENTS = new Set([".ssh", ".config", ".gnupg", ".aws", ".netrc", ".env"]);
 const BLOCKED_FILENAMES =
@@ -132,7 +132,7 @@ function withSignedMediaUrl(routeUrl: string, signedMediaUrl: string): string {
  * if it must NOT be rendered as an `<img>`.
  *
  * Accepts:
- * - Local absolute paths on primary-host under allowed roots (rewritten to `/x/ruddir.genui/img?path=...`,
+ * - Local absolute paths on the host under allowed roots (rewritten to `/x/ruddir.genui/img?path=...`,
  *   signed with `signedMediaUrl` when provided so `<img>` authenticates without an Authorization header).
  * - Same-origin HTTP routes (`/x/...`).
  * - `data:image/(png|jpeg|gif|webp|avif)[;,]...` (no SVG data URLs).
@@ -142,7 +142,7 @@ export function resolveImageSrc(rawUrl: string, signedMediaUrl?: string): string
 	const url = rawUrl.trim();
 	if (url === "") return undefined;
 
-	// Local filesystem path on primary-host -> same-origin plugin image route.
+	// Local filesystem path on the host -> same-origin plugin image route.
 	const isLocalRoot = ALLOWED_IMAGE_ROOTS.some((root) => url.startsWith(root));
 	if (isLocalRoot) {
 		const checked = checkLocalImagePath(url);
@@ -153,7 +153,7 @@ export function resolveImageSrc(rawUrl: string, signedMediaUrl?: string): string
 
 	// Already a same-origin HTTP route (e.g. `/x/ruddir.genui/img?...`).
 	if (/^\/(?!\/)/.test(url)) {
-		// Reject other absolute local filesystem paths like `/etc/passwd` or `/home/dev/.ssh/id_rsa.png`.
+		// Reject other absolute local filesystem paths like `/etc/passwd` or `/home/user/.ssh/id_rsa.png`.
 		if (/^\/(?:home|root|etc|var|usr|opt|proc|sys|dev|boot|mnt|media)\//.test(url)) return undefined;
 		if (signedMediaUrl !== undefined && url.startsWith(`${IMAGE_ROUTE}?`) && !url.includes(`${URL_TOKEN_PARAM}=`)) {
 			return withSignedMediaUrl(url, signedMediaUrl);
