@@ -1,6 +1,6 @@
 # Pi Roam Starter Pack
 
-A sanitized, ready-to-share collection of **31 Pi Roam plugins**, **7 global agent skills**, and **operating standard + 3-model Council templates**.
+A sanitized, ready-to-share collection of **32 Pi Roam plugins**, a **companion iOS 17+ app (`mobile/`)**, **7 global agent skills**, and **operating standard + 3-model Council templates**.
 
 All personal identifiers, private domains, tailnet hostnames/IPs, client names, and credentials have been stripped or replaced with generic placeholders (`primary-host`, `pi.example.com`, `Owner`, `private-client`, `<YOUR_*_PROVIDER_ID>`).
 
@@ -56,7 +56,7 @@ cp -n templates/council/*.md ~/.config/pi/council/
 
 ---
 
-## Included Plugins (31)
+## Included Plugins (32)
 
 ### Core Daily Drivers
 | Plugin | Description |
@@ -97,14 +97,21 @@ cp -n templates/council/*.md ~/.config/pi/council/
 | `ruddir-studio` | Image, video, and speech generation studio + gallery | Bring your own media provider API keys |
 | `ruddir-voice` | Push-to-talk voice input | Requires HTTPS (Tailscale Serve / TLS) or `localhost` |
 | `ruddir-connectors` | External bot webhook/dispatch bridge | **Needs your own config:** set `RUDDIR_BRIDGE_ORIGIN`, `RUDDIR_BRIDGE_TOKEN`, and `RUDDIR_BRIDGE_WEBHOOK_SECRET` |
+| `ruddir-phone` | Companion iPhone push-alert & Face ID-signed approval server plugin | Pairs with `mobile/`; configure `RUDDIR_APNS_PRIVATE_KEY`, `RUDDIR_APNS_KEY_ID`, and `RUDDIR_APNS_TEAM_ID` via fnox |
 | `superdao-genui` | Extended GenUI with Mermaid, ECharts, MapLibre & Three.js | Bundled assets included |
 | `superdao-secrets` | Secrets manager UI & tools backed by open-source `fnox` CLI | Requires `fnox` installed locally; contains zero secrets |
 | `superdao-studio` | Superdao Studio media workbench | Requires `superdao-secrets` |
 
-### Skipped Plugin (1)
-| Plugin | Why it was skipped |
-|---|---|
-| `ruddir-phone` | Unpublished draft tightly coupled to a private Xcode iPhone app and personal APNs sandbox push key (`RUDDIR_APNS_PRIVATE_KEY`, `RUDDIR_APNS_KEY_ID`, `RUDDIR_APNS_TEAM_ID`). |
+---
+
+## Companion iOS App (`mobile/`)
+A scrubbed, ready-to-configure **iOS 17+ Expo / React Native + native Swift** shell that pairs with `plugins/ruddir-phone`:
+- Face ID-gated web shell with 60-second background re-lock
+- Encrypted lock-screen push notifications via Notification Service Extension (`plugins/alert-service/`)
+- Hardware-backed P-256 signing keys (`modules/pi-alerts/`) — plain questions answerable on lock screen; approvals always require Face ID inside the app
+- On-device speech recognition module (`modules/pi-voice/`)
+
+See `mobile/README.md` for step-by-step instructions to set your `DEVELOPMENT_TEAM`, `PRODUCT_BUNDLE_IDENTIFIER`, and Pi Roam URL and build on a Mac with Xcode.
 
 ---
 
