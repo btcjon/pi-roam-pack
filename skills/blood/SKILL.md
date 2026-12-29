@@ -5,17 +5,24 @@ description: "Build, test, lint, debug, and ship software in the Blood programmi
 
 # Blood Master Skill
 
-> **Tested against:** `blood 0.0.24 (store vintage #e480e909)` on Linux x86-64, WebAssembly (`wasm32-unknown-unknown`), macOS arm64, and iOS (`ios-sim-arm64`, `ios-arm64`), Dec 26, 2026.
+> **Tested against:** `blood 0.0.26` (as of Dec 29, 2026). Always verify with `blood --version`.
 > **Pre-alpha warning:** No backward compatibility before `1.0`. The ownership checker still has known gaps. **All Blood cryptography and TLS (`std.crypto`, BLAKE3 in `std.hash`, `pkg/tls`, `pkg/tls/io`, `pkg/http/tls`, `pkg/jwt`, `pkg/bls`, `pkg/kzg`, `pkg/merkle`, `pkg/secp256k1`) are unaudited — NEVER use them in production.**
 > **Credit:** Builds on Anomaly's official MIT-licensed `skills/blood/` and built-in `blood guide` (`github.com/anomalyco/blood`, `https://blood-lang.org/llms.txt`).
+
+### Keeping this skill fresh
+Official upstream skill: https://github.com/anomalyco/blood/blob/dev/skills/blood/SKILL.md (and installed at `<toolchain>/share/skill/SKILL.md`).
+Because Blood is pre-alpha and evolves daily:
+- Prefer live commands (`blood guide`, `blood map --sig`, `blood show --docs`, `blood --version`, `blood update --check`) over any cached skill text.
+- After every `blood update`, re-diff the official SKILL.md and update this file's version note + syntax table if needed.
+- Use `blood rewrite --to X.Y.Z --dry-run` for code migrations.
 
 ## 1. Check Version Drift & Live Docs First
 
 Coding agents have no training knowledge of Blood, and Blood breaks APIs across `0.0.x` releases. Before trusting cached syntax:
 
-1. **Check installed version:** `blood --version` (compare against `0.0.24`).
+1. **Check installed version:** `blood --version` (compare against `0.0.26`).
 2. **Check if a newer release exists:** `blood update --check` (exits `0` current, `1` update available) or check `https://github.com/anomalyco/blood/releases/latest`.
-3. **If newer than `0.0.24`:** read `<toolchain>/share/migrations/UPGRADE.md`, `api-diff.txt`, and `<toolchain>/share/skill/SKILL.md` (or `https://blood-lang.org/llms.txt`), then run `scripts/verify-templates.sh --blood <path>` to spot breakage.
+3. **If newer:** read `<toolchain>/share/migrations/UPGRADE.md`, `api-diff.txt`, and `<toolchain>/share/skill/SKILL.md` (or `https://blood-lang.org/llms.txt`), then run `scripts/verify-templates.sh --blood <path>` to spot breakage. Use `blood rewrite --to <new> --from <old> --dry-run`.
 4. **Query live offline docs directly from the binary** instead of guessing:
    - `blood guide list` / `blood guide <topic>` (`std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming`, `traps`, `upgrading`)
    - `blood map --sig 'std.text.*'` or `blood map --sig 'http.*'` (exact live signatures)
@@ -30,8 +37,9 @@ Coding agents have no training knowledge of Blood, and Blood breaks APIs across 
 | `needs`/`fails`/`provide`/`layer`, `?`/`??`/`try`/`catch`, `defer`, concurrency, `test`, `pkg/verify` | `references/effects-errors-concurrency.md` |
 | C FFI (`extern service`, `@export`, `cdylib`/`staticlib`), Obj-C (`pkg/objc` & direct `@objc`), targets, Apple App Store audit, release builds | `references/interop-and-targets.md` |
 | Architecture recipes, real projects, security limits, missing features, **when NOT to use Blood** | `references/recipes-and-ecosystem.md` |
-| Compiler error codes & fixes, runtime traps, `v0.0.24` breaks, upstream P1 compiler bugs | `references/errors-and-traps.md` |
-| Verified runnable templates (`blood 0.0.24`) | `templates/cli-csv/`, `templates/http-json/`, `templates/lib-c-abi/`, `templates/concurrency/`, `templates/tui-app/`, `templates/macos-appkit/`, `templates/ios-uikit/` |
+| Compiler error codes & fixes, runtime traps, recent breaks, upstream P1 compiler bugs | `references/errors-and-traps.md` |
+| **Advanced mastery, 100x tips, effects superpower, ownership hacks, testing, perf** | `references/master-tips.md` |
+| Verified runnable templates | `templates/cli-csv/`, `templates/http-json/`, `templates/lib-c-abi/`, `templates/concurrency/`, `templates/tui-app/`, `templates/macos-appkit/`, `templates/ios-uikit/` |
 | Recompile all templates against any Blood binary | `scripts/verify-templates.sh` |
 
 ## 3. Workflow & Fast Loop
@@ -41,7 +49,7 @@ Coding agents have no training knowledge of Blood, and Blood breaks APIs across 
 - **Finish gate (once at end, sequentially — see bug `#3777`):** `blood check` -> `blood lint` -> `blood test` -> `blood build`.
 - **Isolated store & checkout rules:** pass `--db /path/to/store.db` (or `$BLOOD_DB`) on store-opening verbs (`check`, `lint`, `test`, `build`, `run`, `map`, `show`). Do **not** pass `--db` to non-store verbs (`blood new`, `blood pkg`, `blood guide`, `blood toolchain`, `blood update`). Run `check`/`map`/`show` from inside a package or workspace directory. Never commit `.blood/`.
 
-## 4. Essential Syntax Cheat Card (`v0.0.24`)
+## 4. Essential Syntax Cheat Card (`v0.0.26`)
 
 | Write this | Never write this |
 |---|---|
@@ -63,13 +71,14 @@ Coding agents have no training knowledge of Blood, and Blood breaks APIs across 
 | `std.os.args()[0]` (first user argument, NOT argv[0] binary name) | `std.os.args()[1]` |
 | `pub fn main() -> u8` (exit code) + `std.sys.Stdio.write_out(s)?` | `std.os.exit(1)` / `std.os.print` |
 | `std.SecureMap<K, V>` for untrusted keys | `std.Map` on untrusted keys (unseeded) |
+| `{ CONST: CONST }` to match a constant or unit variant | `{ CONST }` (now always binds a local in 0.0.26+) |
 
 **`@prelude` bare names:** `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Eq`, `Ord`, `Hash`, `Show`, `Copy`, `Ordering`, `NotFound`. Everything else uses dotted paths (`std.num.parse_i64`, `std.json.encode`, `std.bytes.Bytes`, `std.sys.Fs`, `std.sys.Stdio`, `std.tasks.PoolTasks`).
 
 **Minimal verified starter (`package.blood` + `main.blood`):**
 ```blood
 // package.blood
-Package { name: "hello", entry: "hello.main", toolchain: "0.0.24", caps: [.Stdio] }
+Package { name: "hello", entry: "hello.main", toolchain: "0.0.26", caps: [.Stdio] }
 ```
 ```blood
 // main.blood
@@ -83,3 +92,63 @@ pub fn main() -> u8 needs { std.sys.Stdio } {
 
 test "greets" { assert greet("world") == "hello, world\n" }
 ```
+
+## 5. Advanced Mastery & 100x Tips (v0.0.26+)
+
+### Live Truth Every Session
+Always start with:
+```bash
+blood --version
+blood update --check
+blood guide traps
+blood map --sig 'std.SecureMap'  # or any hot symbol
+```
+Pin in package.blood: `toolchain: "0.0.26"`. Use `blood rewrite --to 0.0.26 --dry-run` then `--apply` for migrations. Never trust training data or old skill caches.
+
+### Effects Superpower (Perfect Test Isolation)
+```blood
+fn load_config() -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+  std.sys.Fs.read_text("config.txt") ?? "default"
+}
+
+test "config with fake fs" {
+  provide { std.sys.MemFs } {
+    std.sys.Fs.write_text("config.txt", "prod\n")?
+    assert load_config() == "prod"
+  }
+}
+```
+Add `Stdio.Capture`, `Tasks.Deterministic`, `Clock.Fixed` for zero side-effects. Layers resolve at compile time — zero runtime cost.
+
+### Ownership & Linear Hacks
+- Prefer `get_view` / slices over `.get()` (avoids clone).
+- Linear resources:
+```blood
+fn handle(move fd: std.os.Fd) needs { std.sys.Net } {
+  defer std.sys.Net.close_quiet(move fd)
+  // ...
+}
+```
+- Small-string optimization: str ≤23 bytes is inline.
+- Common fixes: compiler suggests `.clone()` on use_after_move.
+
+### Testing & Verification 100x
+- Property tests: use `std.Tape` — failures shrink automatically + give `bt1_` replay token.
+- Model checking: `pkg/verify` for exhaustive protocol/state checks.
+- `@budget(max_heap_allocs: 0)` on hot tests.
+- Contracts (`requires`/`ensures`/`where`) are runtime traps — pair with `.check()` for Option.
+- Refinement: `type Percent = u64 where self <= 100`
+
+### Perf Recipes from Community Wins
+- Reuse buffers: `bytes.clear()` preserves capacity.
+- `std.SecureMap` for any untrusted keys (hash DoS).
+- Profile: `blood profile`.
+- Safe SIMD via `std.simd`.
+- Incremental inner loop only; full check/lint at end.
+
+### Updated Pre-Alpha Red Lines
+- Still: ownership gaps, no prod crypto/TLS, no BC before 1.0.
+- Use `blood guide upgrading` after every release.
+- 0.0.26 silent break: `{ CONST }` always binds local; write `{ CONST: CONST }` to match constant/unit variant.
+
+See `references/master-tips.md` for more.
