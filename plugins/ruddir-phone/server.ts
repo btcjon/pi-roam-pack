@@ -26,7 +26,7 @@ const EVERY_MS = 3000;
 /** More sign-ins than one Pi has. One past them doesn't count, so its phone is refused, never let in. */
 const SIGN_INS_MAX = 1000;
 const BODY_MAX = 32 * 1024;
-/** The Pi whose Inbox is your. Every Pi on this machine loads his plugins: a trial or a restored copy must not ring his phone. */
+/** The Pi whose Inbox is yours. Every Pi on this machine loads your plugins: a trial or a restored copy must not ring your phone. */
 const PI = "big";
 
 /** Which sign-ins there are now: a phone counts only as long as the one it registered with. */

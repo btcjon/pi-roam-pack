@@ -1,10 +1,10 @@
 # Phone
 
-Companion server plugin for the Pi Roam iOS app. Tells your companion iPhone app that something waits in Pi, and takes his signed answer.
+Companion server plugin for the Pi Roam iOS app. Tells your companion iPhone app that something waits in Pi, and takes your signed answer.
 
 ## How it works
 
-1. **Connect.** The app makes two P-256 keys: `answerKey`, usable while the phone is unlocked, and `faceKey`, usable only after Face ID. From his signed-in page it registers both, each signing the server's origin and that sign-in. The registration ends when he signs out there or disconnects the phone.
+1. **Connect.** The app makes two P-256 keys: `answerKey`, usable while the phone is unlocked, and `faceKey`, usable only after Face ID. From your signed-in page it registers both, each signing the server's origin and that sign-in. The registration ends when you sign out there or disconnect the phone.
 2. **Alert.** Every 3 seconds the plugin looks for new questions. One that still waits after 15 seconds goes to Apple as "Something needs you." plus a sealed part only the phone can open. A question answered elsewhere takes its alert back.
 3. **Answer.** The phone signs `do`, `alert`, the answer and the time. The server checks the signature, that the time is newer than the last one, and that the alert is that phone's. Pi's own request takes the first answer; any later one gets `elsewhere`.
 

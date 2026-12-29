@@ -3,7 +3,7 @@
 	"name": "ruddir.phone",
 	"version": "0.1.0",
 	"title": "Phone",
-	"description": "Tells your companion iPhone app that a question waits, and takes his signed answer. Approvals count only with a key that Face ID unlocks.",
+	"description": "Tells your companion iPhone app that a question waits, and takes your signed answer. Approvals count only with a key that Face ID unlocks.",
 	"icon": "forum",
 	"requires": ["pi.sign-in", "pi.things"]
 }
